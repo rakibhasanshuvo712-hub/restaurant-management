@@ -34,6 +34,9 @@
 - [ ] **Phase 4:** Inventory, reports, due (baki) list, audit log page, backup/restore + CSV export, final polish.
 
 ## Pending Setup / Known Items
-- `DATABASE_URL` and `DIRECT_URL` in `.env` are currently empty placeholders — connect a free PostgreSQL database (Supabase or Neon) and run `npx prisma db push && npx tsx prisma/seed.ts`.
+- **Supabase PostgreSQL project created & seeded:** `restaurant-management` (ref: `rczwwdfqxfaptnndrcmq`, region: `ap-southeast-1`, status: `ACTIVE_HEALTHY`).
+  - Migration `phase1_init_schema` applied (8 tables, enums, indexes, foreign keys).
+  - Seeded: 1 restaurant, 3 users (`ADMIN`/`MANAGER`/`STAFF` with bcrypt hashes), 3 categories, 8 menu items, 8 dining tables.
+- Copy `DATABASE_URL` (transaction pooler, port `6543`, `?pgbouncer=true`) and `DIRECT_URL` (direct/session, port `5432`) from Supabase Dashboard → **Connect → Prisma** into local `.env` and Vercel Project Settings → Environment Variables, then redeploy.
 - Resend API key was configured in `.env`; user should rotate it in Resend dashboard since it was shared in chat.
 - Rotate demo user passwords immediately after first login.
