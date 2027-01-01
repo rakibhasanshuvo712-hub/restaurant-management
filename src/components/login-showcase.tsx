@@ -15,9 +15,97 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import { useApp } from "@/components/app-providers";
-import { formatNumber } from "@/lib/i18n";
+import { formatCurrency, formatNumber } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-mark";
 import { LanguageToggle, ThemeToggle } from "@/components/ui-controls";
+
+function HandiIllustration() {
+  return (
+    <svg
+      viewBox="0 0 120 84"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-24 h-16 sm:w-28 sm:h-20 text-primary"
+      aria-hidden="true"
+    >
+      <path
+        d="M44 28C44 21 50 18 47 11"
+        stroke="var(--accent)"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="steam-line"
+      />
+      <path
+        d="M60 26C60 18 66 15 62 7"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="steam-line-delay"
+      />
+      <path
+        d="M76 29C76 22 81 19 78 13"
+        stroke="var(--accent)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        className="steam-line-slow"
+      />
+      <path
+        d="M26 39H94"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22 46C22 64 38 76 60 76C82 76 98 64 98 46V43C98 40.7909 96.2091 39 94 39H26C23.7909 39 22 40.7909 22 43V46Z"
+        fill="var(--surface)"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M36 53C42 58 78 58 84 53"
+        stroke="var(--border-strong)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M40 76H80"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <circle cx="60" cy="63" r="3" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+function CornerMotif({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 180 180"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M0 160C35 160 60 135 60 100C60 65 85 40 120 40C145 40 165 20 165 0"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        opacity="0.35"
+      />
+      <path
+        d="M0 125C25 125 45 105 45 80C45 55 65 35 90 35"
+        stroke="var(--accent)"
+        strokeWidth="1"
+        strokeDasharray="4 6"
+        opacity="0.45"
+      />
+      <circle cx="60" cy="100" r="3" fill="var(--accent)" opacity="0.5" />
+      <circle cx="120" cy="40" r="2.5" fill="currentColor" opacity="0.35" />
+    </svg>
+  );
+}
 
 export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
   const router = useRouter();
@@ -30,7 +118,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Signature animation: Kitchen ticket rail settling & steam rising on scroll
+  // Signature animation: Steaming handi + kitchen pass rail ticket choreography
   useEffect(() => {
     if (!rootRef.current) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -39,7 +127,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
     gsap.registerPlugin(ScrollTrigger);
 
     const lenis = new Lenis({
-      duration: 1.0,
+      duration: 0.95,
       smoothWheel: true,
     });
     lenis.on("scroll", ScrollTrigger.update);
@@ -48,50 +136,91 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
     gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
-      // Immediate gentle arrival on load
+      // Staggered editorial entrance on load
       gsap.from(".hero-arrive", {
-        y: 18,
+        y: 22,
         opacity: 0,
-        duration: 0.7,
+        duration: 0.72,
         stagger: 0.08,
         ease: "power3.out",
         clearProps: "transform",
       });
 
-      // Signature scroll-scrubbed ticket pass parallax
+      // Handi rises gently on load
+      gsap.from(".hero-handi", {
+        y: 16,
+        scale: 0.94,
+        opacity: 0,
+        duration: 0.85,
+        ease: "power3.out",
+      });
+
+      // Pass rail tickets settle like pinned kitchen orders
+      gsap.from(".pass-ticket", {
+        y: -26,
+        rotation: (i: number) => (i === 0 ? -4 : i === 1 ? 3.5 : -2),
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        delay: 0.15,
+        ease: "back.out(1.2)",
+      });
+
+      // Scroll-scrubbed choreography — tickets slide and fan on the rail
       if (heroRef.current) {
         gsap.to(".pass-ticket-1", {
-          y: -24,
-          rotate: -2.2,
+          y: -30,
+          x: -8,
+          rotation: -3.2,
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.6,
+            scrub: 0.7,
           },
         });
         gsap.to(".pass-ticket-2", {
-          y: -40,
-          rotate: 1.6,
+          y: -48,
+          rotation: 2.4,
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.6,
+            scrub: 0.7,
+          },
+        });
+        gsap.to(".pass-ticket-3", {
+          y: -20,
+          x: 8,
+          rotation: -1.6,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.7,
+          },
+        });
+        gsap.to(".hero-handi", {
+          y: -22,
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 0.8,
           },
         });
       }
 
       // Feature strip reveal on scroll
       gsap.from(".strip-item", {
-        y: 22,
+        y: 26,
         opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
+        duration: 0.65,
+        stagger: 0.11,
         ease: "power2.out",
         scrollTrigger: {
           trigger: ".strip-section",
-          start: "top 85%",
+          start: "top 86%",
           once: true,
         },
       });
@@ -132,12 +261,35 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
     }
   }
 
+  const tickerItems =
+    lang === "bn"
+      ? [
+          "কাচ্চি বিরিয়ানি · ৳৩৮০",
+          "টেবিল ১ · খালি",
+          "চিকেন দম বিরিয়ানি · ৳২৬০",
+          "বোরহানি · ৳৭০",
+          "বাংলা / English",
+          "দিন / রাত মোড",
+        ]
+      : [
+          "Kacchi Biryani · ৳380",
+          "Table 1 · Free",
+          "Chicken Dum Biryani · ৳260",
+          "Borhani · ৳70",
+          "Bengali / English",
+          "Day / Night Mode",
+        ];
+
   return (
-    <div ref={rootRef} className="min-h-screen bg-bg text-text cream-grid-bg">
+    <div ref={rootRef} className="min-h-screen bg-bg text-text cream-grid-bg relative overflow-x-clip">
+      {/* Subtle heritage corner linework */}
+      <CornerMotif className="pointer-events-none select-none w-44 h-44 text-primary fixed top-0 right-0 -scale-x-100 opacity-70 hidden sm:block" />
+      <CornerMotif className="pointer-events-none select-none w-40 h-40 text-primary fixed bottom-0 left-0 opacity-50 hidden lg:block" />
+
       {/* Top Bar */}
-      <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center">
+          <div className="w-10 h-10 rounded-lg bg-primary text-white flex items-center justify-center shadow-sm">
             <BrandMark className="w-6 h-6" />
           </div>
           <div>
@@ -156,13 +308,19 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
       {/* Hero + Login Split */}
       <section
         ref={heroRef}
-        className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 lg:pt-12 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
+        className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 lg:pt-10 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
       >
-        {/* Left: Editorial Brand + Signature Kitchen Ticket Rail */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          <p className="hero-arrive text-xs font-semibold tracking-[0.14em] uppercase text-accent">
-            {dict.auth.heroEyebrow}
-          </p>
+        {/* Left: Editorial Brand + Steaming Handi + Kitchen Ticket Rail */}
+        <div className="lg:col-span-7 flex flex-col gap-5">
+          <div className="flex items-end gap-4">
+            <div className="hero-handi shrink-0">
+              <HandiIllustration />
+            </div>
+            <p className="hero-arrive text-xs font-semibold tracking-[0.14em] uppercase text-accent pb-2">
+              {dict.auth.heroEyebrow}
+            </p>
+          </div>
+
           <h1 className="hero-arrive font-display text-4xl sm:text-5xl font-semibold leading-[1.12] text-text max-w-xl">
             {dict.auth.heroHeadline}
           </h1>
@@ -170,17 +328,25 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
             {dict.auth.heroLead}
           </p>
 
-          {/* Signature Kitchen Pass Rail visual — pure coded HTML/SVG, zero slop */}
-          <div className="hero-arrive relative mt-4 pt-4 pb-6">
-            <div className="h-2 rounded-full bg-border-strong/70 border border-border mb-4" aria-hidden="true" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="pass-ticket-1 ticket-card rounded-xl p-4 border-t-4 border-t-primary">
+          {/* Signature Kitchen Pass Rail visual — pure coded HTML/SVG */}
+          <div className="hero-arrive relative mt-4 pt-3 pb-4">
+            <div
+              className="h-2.5 rounded-full bg-surface-2 border border-border-strong shadow-inner mb-5 relative"
+              aria-hidden="true"
+            >
+              <div className="absolute left-12 -top-1 w-2 h-4 rounded-sm bg-border-strong" />
+              <div className="absolute left-1/2 -top-1 w-2 h-4 rounded-sm bg-border-strong" />
+              <div className="absolute right-12 -top-1 w-2 h-4 rounded-sm bg-border-strong" />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="pass-ticket pass-ticket-1 ticket-card ticket-hover rounded-xl p-4 border-t-4 border-t-primary origin-top">
                 <div className="flex items-center justify-between text-xs text-muted mb-2">
                   <span>{dict.auth.heroTicketLabel}</span>
-                  <span className="tabular-nums font-semibold text-success">{dict.tables.statusFree}</span>
+                  <span className="font-semibold text-success">{dict.tables.statusFree}</span>
                 </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="font-display text-2xl font-semibold text-text">
+                  <span className="font-display text-xl font-semibold text-text">
                     {dict.tables.title}
                   </span>
                   <span className="tabular-nums text-2xl font-bold text-primary">
@@ -190,19 +356,30 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
                 <p className="text-xs text-muted mt-1">{dict.auth.heroStatTables}</p>
               </div>
 
-              <div className="pass-ticket-2 ticket-card rounded-xl p-4 border-t-4 border-t-accent">
+              <div className="pass-ticket pass-ticket-2 ticket-card ticket-hover rounded-xl p-4 border-t-4 border-t-accent origin-top">
                 <div className="flex items-center justify-between text-xs text-muted mb-2">
-                  <span>{dict.auth.heroStatLang}</span>
+                  <span>{dict.menu.title}</span>
                   <span className="tabular-nums font-semibold text-accent">
-                    {dict.auth.heroStatLangValue}
+                    {formatCurrency(380, lang, "৳")}
                   </span>
                 </div>
+                <p className="font-display text-lg font-semibold text-text leading-snug">
+                  {lang === "bn" ? "কাচ্চি বিরিয়ানি" : "Kacchi Biryani"}
+                </p>
+                <p className="text-xs text-success mt-1">{dict.menu.available}</p>
+              </div>
+
+              <div className="pass-ticket pass-ticket-3 ticket-card ticket-hover rounded-xl p-4 border-t-4 border-t-warning origin-top">
+                <div className="flex items-center justify-between text-xs text-muted mb-2">
+                  <span>{dict.auth.heroStatLang}</span>
+                  <span className="font-semibold text-warning">{dict.tables.statusBillPending}</span>
+                </div>
                 <div className="flex items-baseline justify-between">
-                  <span className="font-display text-2xl font-semibold text-text">
-                    {dict.menu.title}
+                  <span className="font-display text-lg font-semibold text-text">
+                    {lang === "bn" ? "টেবিল ৫" : "Table 5"}
                   </span>
-                  <span className="tabular-nums text-2xl font-bold text-accent">
-                    {formatNumber(8, lang)}
+                  <span className="tabular-nums text-sm font-bold text-text">
+                    {dict.auth.heroStatLangValue}
                   </span>
                 </div>
                 <p className="text-xs text-muted mt-1">{dict.auth.heroStatMenu}</p>
@@ -212,7 +389,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
 
           <a
             href="#features"
-            className="hero-arrive hidden lg:inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-text w-fit"
+            className="hero-arrive hidden lg:inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-primary transition w-fit"
           >
             <ArrowDown className="w-4 h-4" strokeWidth={1.75} />
             <span>{dict.auth.scrollHint}</span>
@@ -307,10 +484,25 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
         </div>
       </section>
 
-      {/* Feature Strip — varies rhythm with border-top hairline editorial row */}
+      {/* Editorial Ticker Strip */}
+      <div className="ticker-wrap relative z-10 border-y border-border bg-primary text-white py-3 overflow-hidden select-none">
+        <div className="ticker-track">
+          {[...tickerItems, ...tickerItems].map((text, idx) => (
+            <span
+              key={idx}
+              className="mx-8 text-xs sm:text-sm font-medium tracking-wide whitespace-nowrap inline-flex items-center gap-4 tabular-nums"
+            >
+              <span>{text}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" aria-hidden="true" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Feature Strip — warm linen color block */}
       <section
         id="features"
-        className="strip-section border-t border-border bg-surface"
+        className="strip-section relative z-10 bg-surface-2/65"
       >
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="strip-item flex flex-col gap-2">

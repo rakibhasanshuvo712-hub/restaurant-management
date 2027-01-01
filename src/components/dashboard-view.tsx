@@ -69,7 +69,7 @@ export function DashboardView({
 
       {/* Primary KPI Grid — crisp hairline ticket metrics */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="ticket-card rounded-xl p-5 border-t-4 border-t-primary">
+        <div className="ticket-card ticket-enter ticket-hover rounded-xl p-5 border-t-4 border-t-primary" style={{ animationDelay: "0ms" }}>
           <p className="text-xs font-medium text-muted">{dict.dashboard.totalTables}</p>
           <p className="font-display text-3xl font-semibold text-text tabular-nums mt-2">
             {formatNumber(stats.totalTables, lang)}
@@ -79,7 +79,7 @@ export function DashboardView({
           </p>
         </div>
 
-        <div className="ticket-card rounded-xl p-5 border-t-4 border-t-danger">
+        <div className="ticket-card ticket-enter ticket-hover rounded-xl p-5 border-t-4 border-t-danger" style={{ animationDelay: "60ms" }}>
           <p className="text-xs font-medium text-muted">{dict.dashboard.occupiedTables}</p>
           <p className="font-display text-3xl font-semibold text-danger tabular-nums mt-2">
             {formatNumber(stats.occupiedTables, lang)}
@@ -89,7 +89,7 @@ export function DashboardView({
           </p>
         </div>
 
-        <div className="ticket-card rounded-xl p-5 border-t-4 border-t-accent">
+        <div className="ticket-card ticket-enter ticket-hover rounded-xl p-5 border-t-4 border-t-accent" style={{ animationDelay: "120ms" }}>
           <p className="text-xs font-medium text-muted">{dict.dashboard.totalMenuItems}</p>
           <p className="font-display text-3xl font-semibold text-text tabular-nums mt-2">
             {formatNumber(stats.totalMenuItems, lang)}
@@ -101,7 +101,7 @@ export function DashboardView({
         </div>
 
         {canManageUsers && stats.totalUsers !== null && (
-          <div className="ticket-card rounded-xl p-5 border-t-4 border-t-secondary">
+          <div className="ticket-card ticket-enter ticket-hover rounded-xl p-5 border-t-4 border-t-secondary" style={{ animationDelay: "180ms" }}>
             <p className="text-xs font-medium text-muted">{dict.dashboard.totalUsers}</p>
             <p className="font-display text-3xl font-semibold text-text tabular-nums mt-2">
               {formatNumber(stats.totalUsers, lang)}

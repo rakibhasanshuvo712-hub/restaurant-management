@@ -462,14 +462,15 @@ export function MenuView({
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const name = lang === "bn" ? item.nameBn : item.nameEn;
             const desc = lang === "bn" ? item.descriptionBn : item.descriptionEn;
             const catName = lang === "bn" ? item.category.nameBn : item.category.nameEn;
             return (
               <article
                 key={item.id}
-                className={`ticket-card rounded-xl overflow-hidden flex flex-col ${
+                style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
+                className={`ticket-card ticket-enter ticket-hover rounded-xl overflow-hidden flex flex-col ${
                   !item.isAvailable ? "opacity-80" : ""
                 }`}
               >

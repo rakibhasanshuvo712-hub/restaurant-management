@@ -243,12 +243,13 @@ export function TablesView({ role }: { role: Role }) {
         />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {visibleTables.map((table) => {
+          {visibleTables.map((table, idx) => {
             const st = statusStyle(table.status);
             return (
               <div
                 key={table.id}
-                className={`ticket-card rounded-xl p-5 border-t-4 ${st.border} flex flex-col gap-4`}
+                style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
+                className={`ticket-card ticket-enter ticket-hover rounded-xl p-5 border-t-4 ${st.border} flex flex-col gap-4`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
