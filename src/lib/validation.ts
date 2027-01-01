@@ -172,3 +172,34 @@ export const settingsUpdateSchema = z.object({
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null)),
 });
+
+export const ledgerCreateSchema = z.object({
+  type: z.enum(["SALE", "EXPENSE"]),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  amount: z.coerce.number().positive().max(100000000),
+});
+
+export const ledgerUpdateSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .nullable()
+    .transform((v) => (v === undefined ? undefined : v && v.length > 0 ? v : null)),
+  amount: z.coerce.number().positive().max(100000000).optional(),
+});

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  NotebookPen,
   Settings,
   Users,
   UtensilsCrossed,
@@ -38,6 +39,12 @@ export function AppShell({
     { href: "/dashboard", label: dict.nav.dashboard, icon: LayoutDashboard, show: true },
     { href: "/tables", label: dict.nav.tables, icon: Armchair, show: true },
     { href: "/menu", label: dict.nav.menu, icon: UtensilsCrossed, show: true },
+    {
+      href: "/ledger",
+      label: dict.nav.ledger,
+      icon: NotebookPen,
+      show: user.role === "ADMIN" || user.role === "MANAGER",
+    },
     {
       href: "/users",
       label: dict.nav.users,

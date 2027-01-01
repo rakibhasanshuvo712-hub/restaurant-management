@@ -36,6 +36,11 @@ enum TableStatus {
   BILL_PENDING
 }
 
+enum LedgerType {
+  SALE
+  EXPENSE
+}
+
 model Restaurant {
   id              String        @id @default(cuid())
   nameBn          String
@@ -58,6 +63,7 @@ model Restaurant {
   menuItems       MenuItem[]
   tables          DiningTable[]
   auditLogs       AuditLog[]
+  ledgerEntries   LedgerEntry[]
 }
 
 model User {
@@ -80,6 +86,7 @@ model User {
   sessions      Session[]
   resetTokens   PasswordResetToken[]
   auditLogs     AuditLog[]     @relation("AuditActor")
+  ledgerEntries LedgerEntry[]  @relation("LedgerAuthor")
 
   @@index([restaurantId, role])
   @@index([email])
@@ -178,4 +185,23 @@ model AuditLog {
 
   @@index([restaurantId, createdAt])
   @@index([restaurantId, action])
+}
+
+model LedgerEntry {
+  id            String     @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  type          LedgerType
+  date          DateTime   @db.Date
+  note          String?
+  amount        Decimal    @db.Decimal(12, 2)
+  isManual      Boolean    @default(true)
+  createdById   String?
+  createdBy     User?      @relation("LedgerAuthor", fields: [createdById], references: [id], onDelete: SetNull)
+  createdByName String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([restaurantId, date, type])
+  @@index([restaurantId, createdAt])
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Armchair,
   ArrowRight,
+  NotebookPen,
   Settings,
   Users,
   UtensilsCrossed,
@@ -148,6 +149,21 @@ export function DashboardView({
             </div>
             <ArrowRight className="w-4 h-4 text-muted" strokeWidth={1.75} />
           </Link>
+
+          {canManageUsers && (
+            <Link
+              href="/ledger"
+              className="ticket-card rounded-xl p-4 flex items-center justify-between hover:border-primary/60 transition"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-success-soft text-success flex items-center justify-center">
+                  <NotebookPen className="w-5 h-5" strokeWidth={1.75} />
+                </div>
+                <span className="text-sm font-semibold">{dict.dashboard.goToLedger}</span>
+              </div>
+              <ArrowRight className="w-4 h-4 text-muted" strokeWidth={1.75} />
+            </Link>
+          )}
 
           {canManageUsers && (
             <Link
