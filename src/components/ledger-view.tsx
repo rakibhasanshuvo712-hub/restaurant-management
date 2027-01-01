@@ -4,13 +4,16 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  Download,
+  History,
   Loader2,
+  NotebookPen,
   Pencil,
   Plus,
   Trash2,
 } from "lucide-react";
 import { useApp } from "@/components/app-providers";
-import { formatCurrency, formatDate } from "@/lib/i18n";
+import { formatCurrency, formatDate, formatDateTime, formatNumber } from "@/lib/i18n";
 import {
   ConfirmDialog,
   ErrorBanner,
@@ -36,6 +39,21 @@ type SeriesPoint = {
   expenses: number;
 };
 
+type HistoryRow = {
+  id: string;
+  actorName: string;
+  action: string;
+  details: {
+    type?: string;
+    amount?: number;
+    oldAmount?: number;
+    newAmount?: number;
+    date?: string;
+    note?: string | null;
+  } | null;
+  createdAt: string;
+};
+
 function todayInputValue(): string {
   const now = new Date();
   const y = now.getFullYear();
@@ -48,9 +66,11 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
   const { lang, dict, toast } = useApp();
 
   const [range, setRange] = useState<LedgerRange>("today");
+  const [activeSection, setActiveSection] = useState<"LEDGER" | "HISTORY">("LEDGER");
   const [mobileTab, setMobileTab] = useState<"EXPENSE" | "SALE">("EXPENSE");
 
   const [entries, setEntries] = useState<LedgerRow[]>([]);
+  const [history, setHistory] = useState<HistoryRow[]>([]);
   const [totalSales, setTotalSales] = useState(0);
   const [totalExpenses, setTotalExpenses] = useState(0);
   const [profit, setProfit] = useState(0);
@@ -90,6 +110,7 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
       if (!res.ok) throw new Error("LOAD_FAILED");
       const data = await res.json();
       setEntries(data.entries ?? []);
+      setHistory(data.history ?? []);
       setTotalSales(data.summary?.totalSales ?? 0);
       setTotalExpenses(data.summary?.totalExpenses ?? 0);
       setProfit(data.summary?.profit ?? 0);
@@ -209,6 +230,36 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
     }
   }
 
+  function exportCsv() {
+    const header = ["Date", "Type", "Item/Reason", "Amount", "Added By"];
+    const rows = entries.map((e) => [
+      e.date,
+      e.type,
+      `"${(e.note ?? "").replace(/"/g, '""')}"`,
+      e.amount.toFixed(2),
+      `"${e.createdByName.replace(/"/g, '""')}"`,
+    ]);
+    // UTF-8 BOM ensures Bengali characters display properly in Excel
+    const csv = "\uFEFF" + [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ledger-${range}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function actionMeta(action: string) {
+    if (action === "LEDGER_SALE_ADDED")
+      return { label: dict.ledger.actionSaleAdded, cls: "bg-success-soft text-success" };
+    if (action === "LEDGER_EXPENSE_ADDED")
+      return { label: dict.ledger.actionExpenseAdded, cls: "bg-danger-soft text-danger" };
+    if (action === "LEDGER_UPDATED")
+      return { label: dict.ledger.actionUpdated, cls: "bg-warning-soft text-warning" };
+    return { label: dict.ledger.actionDeleted, cls: "bg-danger-soft text-danger" };
+  }
+
   const expensesList = entries.filter((e) => e.type === "EXPENSE");
   const salesList = entries.filter((e) => e.type === "SALE");
   const maxChartVal = Math.max(
@@ -245,7 +296,50 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
               {tab.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={entries.length === 0}
+            className="h-11 px-3.5 rounded-lg border border-border bg-surface text-text text-sm font-medium hover:bg-surface-2 inline-flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4 text-primary" strokeWidth={1.75} />
+            <span className="hidden sm:inline">{dict.ledger.exportCsv}</span>
+          </button>
         </div>
+      </div>
+
+      {/* Same-section tabs: Ledger vs History & Log */}
+      <div className="flex items-center gap-2 border-b border-border pb-3">
+        <button
+          type="button"
+          onClick={() => setActiveSection("LEDGER")}
+          className={`h-11 px-4 rounded-lg text-sm font-medium inline-flex items-center gap-2 border transition cursor-pointer ${
+            activeSection === "LEDGER"
+              ? "bg-accent text-white border-accent"
+              : "bg-surface text-text border-border hover:bg-surface-2"
+          }`}
+        >
+          <NotebookPen className="w-4 h-4" strokeWidth={1.75} />
+          <span>{dict.ledger.tabLedger}</span>
+          <span className="tabular-nums text-xs opacity-90">
+            ({formatNumber(entries.length, lang)})
+          </span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveSection("HISTORY")}
+          className={`h-11 px-4 rounded-lg text-sm font-medium inline-flex items-center gap-2 border transition cursor-pointer ${
+            activeSection === "HISTORY"
+              ? "bg-accent text-white border-accent"
+              : "bg-surface text-text border-border hover:bg-surface-2"
+          }`}
+        >
+          <History className="w-4 h-4" strokeWidth={1.75} />
+          <span>{dict.ledger.tabHistory}</span>
+          <span className="tabular-nums text-xs opacity-90">
+            ({formatNumber(history.length, lang)})
+          </span>
+        </button>
       </div>
 
       {/* Profit / Loss Summary Cards */}
@@ -300,8 +394,72 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
 
       {error && <ErrorBanner message={error} onRetry={loadLedger} />}
 
-      {/* Mobile Tab Switcher */}
-      <div className="grid grid-cols-2 gap-2 lg:hidden">
+      {activeSection === "HISTORY" ? (
+        <section className="ticket-card ticket-enter rounded-xl p-5 flex flex-col gap-3">
+          <div className="flex items-center justify-between border-b border-border pb-3">
+            <h2 className="font-display text-xl font-semibold text-text">
+              {dict.ledger.historyTitle}
+            </h2>
+            <span className="text-xs text-muted tabular-nums">
+              {dict.ledger.totalEntries}: {formatNumber(history.length, lang)}
+            </span>
+          </div>
+
+          {history.length === 0 ? (
+            <p className="text-sm text-muted py-8 text-center">{dict.ledger.historyEmpty}</p>
+          ) : (
+            <div className="flex flex-col divide-y divide-border">
+              {history.map((h) => {
+                const meta = actionMeta(h.action);
+                const d = h.details;
+                return (
+                  <div
+                    key={h.id}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={`px-2 py-0.5 rounded-md text-xs font-semibold ${meta.cls}`}>
+                          {meta.label}
+                        </span>
+                        <span className="text-sm font-medium text-text">{h.actorName}</span>
+                        {d?.note && (
+                          <span className="text-xs text-muted truncate">— {d.note}</span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted tabular-nums mt-1">
+                        {formatDateTime(h.createdAt, lang)}
+                        {d?.date ? ` · ${formatDate(d.date, lang)}` : ""}
+                      </p>
+                    </div>
+                    <div className="text-sm font-semibold tabular-nums shrink-0">
+                      {d?.oldAmount !== undefined && d?.newAmount !== undefined ? (
+                        <span className="text-warning">
+                          {formatCurrency(d.oldAmount, lang, currencySymbol)} →{" "}
+                          {formatCurrency(d.newAmount, lang, currencySymbol)}
+                        </span>
+                      ) : d?.amount !== undefined ? (
+                        <span
+                          className={
+                            h.action === "LEDGER_SALE_ADDED"
+                              ? "text-success"
+                              : "text-danger"
+                          }
+                        >
+                          {formatCurrency(d.amount, lang, currencySymbol)}
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* Mobile Tab Switcher */}
+          <div className="grid grid-cols-2 gap-2 lg:hidden">
         <button
           type="button"
           onClick={() => setMobileTab("EXPENSE")}
@@ -604,6 +762,8 @@ export function LedgerView({ currencySymbol }: { currencySymbol: string }) {
             </div>
           </div>
         </section>
+      )}
+        </>
       )}
 
       {/* Edit Entry Modal */}

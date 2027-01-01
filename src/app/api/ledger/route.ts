@@ -75,13 +75,37 @@ export async function GET(req: NextRequest) {
 
   const series = Array.from(byDay.values()).sort((a, b) => a.date.localeCompare(b.date));
 
+  const historyLogs = await prisma.auditLog.findMany({
+    where: {
+      restaurantId: auth.user.restaurantId,
+      entityType: "LEDGER",
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: {
+      id: true,
+      actorName: true,
+      action: true,
+      details: true,
+      createdAt: true,
+    },
+  });
+
   return Response.json({
     range,
     entries: serialized,
+    history: historyLogs.map((h) => ({
+      id: h.id,
+      actorName: h.actorName,
+      action: h.action,
+      details: h.details,
+      createdAt: h.createdAt.toISOString(),
+    })),
     summary: {
       totalSales: Math.round(totalSales * 100) / 100,
       totalExpenses: Math.round(totalExpenses * 100) / 100,
       profit: Math.round((totalSales - totalExpenses) * 100) / 100,
+      entryCount: serialized.length,
       series,
     },
   });
