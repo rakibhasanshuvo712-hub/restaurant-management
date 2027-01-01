@@ -42,6 +42,10 @@ export const bn = {
     switchToEnglish: "English",
     language: "ভাষা",
     theme: "থিম",
+    footerTagline: "ছোট ও মাঝারি রেস্তোরাঁর দৈনন্দিন পরিচালনা সহায়ক।",
+    footerRights: "সর্বস্বত্ব সংরক্ষিত।",
+    footerForgot: "পাসওয়ার্ড রিসেট",
+    footerLogin: "সাইন ইন",
   },
 
   nav: {

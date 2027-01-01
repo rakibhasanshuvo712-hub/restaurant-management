@@ -18,6 +18,7 @@ import { useApp } from "@/components/app-providers";
 import { formatCurrency, formatNumber } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-mark";
 import { HeritageBackdrop } from "@/components/heritage-backdrop";
+import { SiteFooter } from "@/components/site-footer";
 import { LanguageToggle, ThemeToggle } from "@/components/ui-controls";
 
 function HandiIllustration() {
@@ -505,6 +506,8 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
           </div>
         </div>
       </section>
+
+      <SiteFooter />
     </div>
   );
 }

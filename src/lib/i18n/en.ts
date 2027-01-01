@@ -42,6 +42,10 @@ export const en = {
     switchToEnglish: "English",
     language: "Language",
     theme: "Theme",
+    footerTagline: "Daily operations console for small Bangladeshi restaurants.",
+    footerRights: "All rights reserved.",
+    footerForgot: "Reset password",
+    footerLogin: "Sign in",
   },
 
   nav: {
