@@ -180,9 +180,87 @@ export function UsersView({
           body={dict.users.emptyBody}
         />
       ) : (
-        <div className="ticket-card rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+        <>
+          {/* Mobile Stacked Cards (390px friendly — zero horizontal scroll) */}
+          <div className="md:hidden flex flex-col gap-3">
+            {users.map((u, idx) => {
+              const isSelf = u.id === currentUserId;
+              const canBan = !isSelf && (isAdmin || u.role === "STAFF");
+              const canDelete = !isSelf && isAdmin;
+              return (
+                <article
+                  key={u.id}
+                  style={{ animationDelay: `${Math.min(idx * 45, 300)}ms` }}
+                  className="ticket-card ticket-enter ticket-hover rounded-xl p-4 flex flex-col gap-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-text truncate">{u.name}</p>
+                      <p className="text-xs text-muted truncate">{u.email}</p>
+                    </div>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
+                        u.isBanned
+                          ? "bg-danger-soft text-danger"
+                          : "bg-success-soft text-success"
+                      }`}
+                    >
+                      {u.isBanned ? dict.users.statusBanned : dict.users.statusActive}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-primary-soft text-primary font-medium">
+                      {dict.roles[u.role]}
+                      {u.staffPosition ? ` · ${dict.positions[u.staffPosition]}` : ""}
+                    </span>
+                    <span className="tabular-nums">{formatDate(u.createdAt, lang)}</span>
+                  </div>
+                  {(canBan || canDelete) && (
+                    <div className="pt-3 border-t border-border flex items-center gap-2">
+                      {canBan && (
+                        <button
+                          type="button"
+                          onClick={() => setBanTarget(u)}
+                          className={`flex-1 h-11 px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer ${
+                            u.isBanned
+                              ? "border-success/35 text-success hover:bg-success-soft"
+                              : "border-warning/40 text-warning hover:bg-warning-soft"
+                          }`}
+                        >
+                          {u.isBanned ? (
+                            <>
+                              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
+                              <span>{dict.users.unban}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Ban className="w-4 h-4" strokeWidth={1.75} />
+                              <span>{dict.users.ban}</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(u)}
+                          aria-label={dict.users.deleteUser}
+                          className="h-11 px-4 rounded-lg border border-border text-danger text-xs font-medium hover:bg-danger-soft inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block ticket-card rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-surface-2 border-b border-border text-xs font-semibold text-muted uppercase tracking-wider">
                   <th className="py-3.5 px-4">{dict.users.name}</th>
@@ -266,7 +344,8 @@ export function UsersView({
               </tbody>
             </table>
           </div>
-        </div>
+          </div>
+        </>
       )}
 
       {/* Add User Modal */}

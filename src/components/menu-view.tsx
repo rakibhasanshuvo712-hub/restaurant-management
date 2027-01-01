@@ -60,7 +60,7 @@ function MenuItemPhoto({ src, alt }: { src: string | null; alt: string }) {
       alt={alt}
       loading="lazy"
       onError={() => setFailed(true)}
-      className="w-full h-full object-cover"
+      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
     />
   );
 }
@@ -378,13 +378,13 @@ export function MenuView({
         </div>
       </div>
 
-      {/* Category Pills */}
+      {/* Category Pills — single-line horizontal swipe on mobile, wrap on desktop */}
       {categories.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory("")}
-            className={`h-10 px-4 rounded-lg border text-sm font-medium cursor-pointer transition ${
+            className={`h-10 px-4 rounded-lg border text-sm font-medium cursor-pointer transition shrink-0 ${
               selectedCategory === ""
                 ? "bg-accent text-white border-accent"
                 : "bg-surface text-text border-border hover:bg-surface-2"
@@ -393,7 +393,7 @@ export function MenuView({
             {dict.menu.allCategories}
           </button>
           {categories.map((cat) => (
-            <div key={cat.id} className="inline-flex items-center">
+            <div key={cat.id} className="inline-flex items-center shrink-0">
               <button
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
@@ -470,7 +470,7 @@ export function MenuView({
               <article
                 key={item.id}
                 style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}
-                className={`ticket-card ticket-enter ticket-hover rounded-xl overflow-hidden flex flex-col ${
+                className={`group ticket-card ticket-enter ticket-hover rounded-xl overflow-hidden flex flex-col ${
                   !item.isAvailable ? "opacity-80" : ""
                 }`}
               >

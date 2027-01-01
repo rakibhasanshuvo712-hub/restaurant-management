@@ -198,6 +198,18 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
           once: true,
         },
       });
+
+      // Scroll-linked reading progress hairline
+      gsap.to(".scroll-progress-bar", {
+        scaleX: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.25,
+        },
+      });
     }, rootRef);
 
     return () => {
@@ -256,6 +268,11 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
 
   return (
     <div ref={rootRef} className="min-h-screen bg-bg text-text cream-grid-bg relative overflow-x-clip">
+      <div
+        className="scroll-progress-bar fixed top-0 inset-x-0 h-[3px] z-40 origin-left scale-x-0"
+        style={{ background: "linear-gradient(90deg, var(--accent), var(--brass))" }}
+        aria-hidden="true"
+      />
       <HeritageBackdrop />
 
       {/* Top Bar */}
@@ -293,7 +310,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
             </p>
           </div>
 
-          <h1 className="hero-arrive font-display text-4xl sm:text-5xl font-semibold leading-[1.12] text-text max-w-xl">
+          <h1 className="hero-arrive font-display text-[32px] sm:text-5xl font-semibold leading-[1.12] text-text max-w-xl">
             {dict.auth.heroHeadline}
           </h1>
           <p className="hero-arrive text-base sm:text-lg text-muted max-w-lg leading-relaxed">
@@ -446,7 +463,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
               <button
                 type="submit"
                 disabled={loading || !dbConfigured}
-                className="mt-2 w-full h-12 rounded-lg bg-primary text-white text-base font-medium hover:bg-primary-hover active:scale-[0.99] transition inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
+                className="btn-sheen mt-2 w-full h-12 rounded-lg bg-primary text-white text-base font-medium hover:bg-primary-hover active:scale-[0.99] transition inline-flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />}
                 <span>{loading ? dict.auth.loggingIn : dict.auth.loginButton}</span>

@@ -195,7 +195,7 @@ export function TablesView({ role }: { role: Role }) {
       </div>
 
       {/* Status Filters */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-1 sm:flex-wrap sm:overflow-visible gap-2">
         {(
           [
             { key: "ALL", label: dict.tables.filterAll },
@@ -208,7 +208,7 @@ export function TablesView({ role }: { role: Role }) {
             key={tab.key}
             type="button"
             onClick={() => setFilterStatus(tab.key)}
-            className={`h-10 px-4 rounded-lg text-sm font-medium border transition cursor-pointer ${
+            className={`h-11 px-4 rounded-lg text-sm font-medium border transition cursor-pointer shrink-0 ${
               filterStatus === tab.key
                 ? "bg-primary text-white border-primary"
                 : "bg-surface text-text border-border hover:bg-surface-2"
@@ -275,7 +275,7 @@ export function TablesView({ role }: { role: Role }) {
                       key={next}
                       type="button"
                       onClick={() => handleStatusChange(table, next)}
-                      className={`h-9 rounded-md text-[11px] font-medium border transition cursor-pointer ${
+                      className={`h-10 rounded-md text-xs font-medium border transition cursor-pointer ${
                         table.status === next
                           ? "bg-primary text-white border-primary"
                           : "bg-bg text-muted border-border hover:text-text"
