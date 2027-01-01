@@ -257,8 +257,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
   return (
     <div ref={rootRef} className="min-h-screen bg-bg text-text cream-grid-bg relative overflow-x-clip">
       <div
-        className="scroll-progress-bar fixed top-0 inset-x-0 h-[3px] z-40 origin-left scale-x-0"
-        style={{ background: "linear-gradient(90deg, var(--accent), var(--brass))" }}
+        className="scroll-progress-bar fixed top-0 inset-x-0 h-[3px] z-40 origin-left scale-x-0 bg-accent"
         aria-hidden="true"
       />
       <HeritageBackdrop />
@@ -476,10 +475,10 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
         </div>
       </div>
 
-      {/* Feature Strip — warm linen color block */}
+      {/* Feature Strip — solid alternating section shade (#F1EDE6) */}
       <section
         id="features"
-        className="strip-section relative z-10 bg-surface-2/65"
+        className="strip-section relative z-10 bg-surface-2 border-t border-border"
       >
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="strip-item flex flex-col gap-2">
