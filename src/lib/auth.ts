@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import type { Prisma, Role } from "@prisma/client";
@@ -92,7 +93,8 @@ export async function destroyCurrentSession(): Promise<void> {
   await clearSessionCookie();
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+// Deduplicated per request via React cache() so layout.tsx + page.tsx share 1 DB query.
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!isDatabaseConfigured()) return null;
 
   const cookieStore = await cookies();
@@ -145,7 +147,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireApiAuth(
   allowedRoles?: Role[]

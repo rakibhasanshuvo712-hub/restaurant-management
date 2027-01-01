@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import {
   AlertCircle,
   Armchair,
@@ -99,15 +98,6 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
     if (reduced) return;
 
     gsap.registerPlugin(ScrollTrigger);
-
-    const lenis = new Lenis({
-      duration: 0.95,
-      smoothWheel: true,
-    });
-    lenis.on("scroll", ScrollTrigger.update);
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
       // Staggered editorial entrance on load
@@ -214,8 +204,6 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
 
     return () => {
       ctx.revert();
-      gsap.ticker.remove(raf);
-      lenis.destroy();
     };
   }, []);
 

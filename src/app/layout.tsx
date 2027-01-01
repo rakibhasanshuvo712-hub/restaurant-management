@@ -9,28 +9,28 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
 });
 
 const notoSerifBengali = Noto_Serif_Bengali({
   subsets: ["bengali"],
   variable: "--font-noto-serif-bn",
   display: "swap",
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-jakarta",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
 });
 
 const hindSiliguri = Hind_Siliguri({
   subsets: ["bengali"],
   variable: "--font-hind",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600"],
 });
 
 export const metadata: Metadata = {

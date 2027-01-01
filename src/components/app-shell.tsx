@@ -70,7 +70,7 @@ export function AppShell({
     <div className="min-h-screen bg-bg text-text cream-grid-bg flex flex-col lg:flex-row relative">
       <HeritageBackdrop subtle />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface/95 backdrop-blur-sm z-20">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface z-20">
         <div className="h-16 px-5 border-b border-border flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
             <BrandMark className="w-6 h-6" />
@@ -128,7 +128,7 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-border bg-surface/95 backdrop-blur-sm flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-border bg-surface flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -228,7 +228,7 @@ export function AppShell({
         {/* Mobile Bottom Navigation */}
         <nav
           aria-label="Mobile quick navigation"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-surface/95 backdrop-blur-sm border-t border-border flex items-center justify-around px-2"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-16 bg-surface border-t border-border flex items-center justify-around px-2"
         >
           {navItems.slice(0, 4).map((item) => {
             const Icon = item.icon;

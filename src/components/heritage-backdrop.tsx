@@ -35,13 +35,13 @@ export function HeritageBackdrop({ subtle = false }: { subtle?: boolean }) {
         </svg>
       )}
 
-      {/* Top-right antique scalloped arch & alpona mandala */}
+      {/* Top-right antique scalloped arch & alpona mandala (static for crisp 60fps mobile perf) */}
       <svg
         viewBox="0 0 640 640"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`absolute -top-28 -right-28 w-[420px] h-[420px] sm:w-[680px] sm:h-[680px] text-primary alpona-spin-slow ${
-          subtle ? "opacity-[0.055]" : "opacity-[0.18] dark:opacity-[0.22]"
+        className={`absolute -top-28 -right-28 w-[420px] h-[420px] sm:w-[640px] sm:h-[640px] text-primary ${
+          subtle ? "opacity-[0.055]" : "opacity-[0.16] dark:opacity-[0.20]"
         }`}
       >
         <circle cx="320" cy="320" r="290" stroke="currentColor" strokeWidth="1.1" />
@@ -77,8 +77,8 @@ export function HeritageBackdrop({ subtle = false }: { subtle?: boolean }) {
         viewBox="0 0 520 520"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`absolute -bottom-24 -left-24 w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] text-primary alpona-breathe ${
-          subtle ? "opacity-[0.05]" : "opacity-[0.16] dark:opacity-[0.20]"
+        className={`absolute -bottom-24 -left-24 w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] text-primary ${
+          subtle ? "opacity-[0.05]" : "opacity-[0.14] dark:opacity-[0.18]"
         }`}
       >
         <path
