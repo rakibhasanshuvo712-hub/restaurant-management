@@ -1,26 +1,174 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Day Mode — Warm Cream & Deep Banana-Leaf Green */
+  --bg: #fbf7f0;
+  --surface: #ffffff;
+  --surface-2: #f2eae0;
+  --border: #e0d5c5;
+  --border-strong: #c8b8a2;
+  --primary: #1c4532;
+  --primary-hover: #143325;
+  --primary-soft: #e6efe9;
+  --secondary: #315a45;
+  --accent: #c45a2d;
+  --accent-hover: #a84820;
+  --accent-soft: #f9ebe4;
+  --text: #1f2421;
+  --muted: #5c615d;
+  --success: #236b43;
+  --success-soft: #e6f2eb;
+  --warning: #9a5b0c;
+  --warning-soft: #fcf1df;
+  --danger: #a82d26;
+  --danger-soft: #fbe9e7;
+  --shadow-ticket: 0 1px 2px rgba(31, 36, 33, 0.06), 0 8px 24px -16px rgba(28, 69, 50, 0.14);
+}
+
+html.dark {
+  /* Night Mode — Warm Charcoal Espresso & Lantern Terracotta */
+  --bg: #171a18;
+  --surface: #202421;
+  --surface-2: #282e2a;
+  --border: #363e38;
+  --border-strong: #49544c;
+  --primary: #4e9470;
+  --primary-hover: #5fa983;
+  --primary-soft: #1f3328;
+  --secondary: #2b4638;
+  --accent: #e07a4f;
+  --accent-hover: #eb8c64;
+  --accent-soft: #3a261d;
+  --text: #f2ede4;
+  --muted: #a8aea9;
+  --success: #5bb381;
+  --success-soft: #1d3527;
+  --warning: #e0a44d;
+  --warning-soft: #352a19;
+  --danger: #e06b64;
+  --danger-soft: #38201f;
+  --shadow-ticket: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -16px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-jakarta), var(--font-hind), "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-fraunces), var(--font-noto-serif-bn), "Noto Serif Bengali", "Fraunces", Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature hospitality ticket card — crisp hairline + subtle top rule */
+.ticket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-ticket);
+  position: relative;
+}
+
+.ticket-frame {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-ticket);
+  position: relative;
+}
+
+.ticket-frame::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--border);
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Subtle paper grain background band without AI gradients */
+.cream-grid-bg {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 38%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Focus ring always visible for keyboard accessibility */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Gentle steam buoyancy keyframe for signature mark */
+@keyframes steamRise {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translateY(-2.5px);
+    opacity: 1;
+  }
+}
+
+.steam-line {
+  animation: steamRise 3.2s ease-in-out infinite;
+}
+
+.steam-line-delay {
+  animation: steamRise 3.2s ease-in-out 0.9s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam-line,
+  .steam-line-delay {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

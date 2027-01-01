@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  STAFF
+}
+
+enum StaffPosition {
+  WAITER
+  CASHIER
+  KITCHEN
+}
+
+enum Language {
+  bn
+  en
+}
+
+enum Theme {
+  light
+  dark
+}
+
+enum TableStatus {
+  FREE
+  OCCUPIED
+  BILL_PENDING
+}
+
+model Restaurant {
+  id              String        @id @default(cuid())
+  nameBn          String
+  nameEn          String
+  logoUrl         String?
+  addressBn       String?
+  addressEn       String?
+  phone           String?
+  vatEnabled      Boolean       @default(false)
+  vatRate         Decimal       @default(5.00) @db.Decimal(5, 2)
+  receiptFooterBn String?
+  receiptFooterEn String?
+  defaultLanguage Language      @default(bn)
+  currencySymbol  String        @default("৳")
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  users           User[]
+  categories      Category[]
+  menuItems       MenuItem[]
+  tables          DiningTable[]
+  auditLogs       AuditLog[]
+}
+
+model User {
+  id            String         @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name          String
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(STAFF)
+  staffPosition StaffPosition?
+  isBanned      Boolean        @default(false)
+  bannedAt      DateTime?
+  deletedAt     DateTime?
+  language      Language       @default(bn)
+  theme         Theme          @default(light)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  sessions      Session[]
+  resetTokens   PasswordResetToken[]
+  auditLogs     AuditLog[]     @relation("AuditActor")
+
+  @@index([restaurantId, role])
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model Category {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  nameBn       String
+  nameEn       String
+  sortOrder    Int        @default(0)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  items        MenuItem[]
+
+  @@index([restaurantId, sortOrder])
+}
+
+model MenuItem {
+  id            String     @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      Category   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  nameBn        String
+  nameEn        String
+  descriptionBn String?
+  descriptionEn String?
+  price         Decimal    @db.Decimal(10, 2)
+  photoUrl      String?
+  isAvailable   Boolean    @default(true)
+  isDeleted     Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@index([restaurantId, categoryId, isDeleted])
+  @@index([restaurantId, isAvailable])
+}
+
+model DiningTable {
+  id           String      @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  number       Int
+  labelBn      String
+  labelEn      String
+  capacity     Int         @default(4)
+  status       TableStatus @default(FREE)
+  isDeleted    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@unique([restaurantId, number])
+  @@index([restaurantId, status, isDeleted])
+}
+
+model AuditLog {
+  id           String     @id @default(cuid())
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  actorId      String?
+  actor        User?      @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actorName    String
+  action       String
+  entityType   String
+  entityId     String?
+  details      Json?
+  createdAt    DateTime   @default(now())
+
+  @@index([restaurantId, createdAt])
+  @@index([restaurantId, action])
+}
