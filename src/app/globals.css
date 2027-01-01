@@ -14,6 +14,7 @@
   --accent: #c45a2d;
   --accent-hover: #a84820;
   --accent-soft: #f9ebe4;
+  --brass: #b58943;
   --text: #1f2421;
   --muted: #5c615d;
   --success: #236b43;
@@ -39,6 +40,7 @@ html.dark {
   --accent: #e07a4f;
   --accent-hover: #eb8c64;
   --accent-soft: #3a261d;
+  --brass: #d4a962;
   --text: #f2ede4;
   --muted: #a8aea9;
   --success: #5bb381;
@@ -124,15 +126,85 @@ h1, h2, h3, .font-display {
   border-radius: inherit;
 }
 
-/* Authentic warm paper stock background (replaces generic grid) */
+/* Gallery-grade warm Bengali hospitality parchment background */
 .cream-grid-bg {
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 55% at 12% 8%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 60%),
-    radial-gradient(ellipse 65% 50% at 92% 18%, color-mix(in srgb, var(--accent) 5.5%, transparent), transparent 58%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
-  background-repeat: no-repeat, no-repeat, repeat;
-  background-size: 100% 100%, 100% 100%, 120px 120px;
+    radial-gradient(ellipse 75% 58% at 10% 6%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 62%),
+    radial-gradient(ellipse 68% 54% at 92% 14%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 58%),
+    radial-gradient(ellipse 72% 48% at 52% 96%, color-mix(in srgb, var(--brass) 11%, transparent), transparent 60%),
+    radial-gradient(circle at 76% 52%, color-mix(in srgb, var(--primary) 5%, transparent), transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23paper)' opacity='0.042'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 160px 160px;
+}
+
+html.dark .cream-grid-bg {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 70% 55% at 12% 8%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 62%),
+    radial-gradient(ellipse 65% 52% at 90% 16%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 58%),
+    radial-gradient(ellipse 70% 50% at 48% 96%, color-mix(in srgb, var(--brass) 10%, transparent), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23paper)' opacity='0.035'/%3E%3C/svg%3E");
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 160px 160px;
+}
+
+/* Slow, regal heritage alpona motion */
+@keyframes alponaSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.alpona-spin-slow {
+  animation: alponaSpinSlow 96s linear infinite;
+}
+
+@keyframes alponaBreathe {
+  0%, 100% {
+    transform: scale(1) translateY(0);
+  }
+  50% {
+    transform: scale(1.035) translateY(-6px);
+  }
+}
+
+.alpona-breathe {
+  animation: alponaBreathe 14s ease-in-out infinite;
+}
+
+/* Sunlit brass motes drifting gently */
+@keyframes moteDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(8px, -18px, 0);
+    opacity: 0.72;
+  }
+}
+
+.brass-mote {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--brass);
+  opacity: 0.4;
+  animation: moteDrift 9s ease-in-out infinite;
+}
+
+.brass-mote-lg {
+  width: 7px;
+  height: 7px;
+  background: var(--accent);
+  opacity: 0.32;
+  animation-duration: 12s;
 }
 
 /* Focus ring always visible for keyboard accessibility */
@@ -224,7 +296,10 @@ h1, h2, h3, .font-display {
   .steam-line-delay,
   .steam-line-slow,
   .ticket-enter,
-  .ticker-track {
+  .ticker-track,
+  .alpona-spin-slow,
+  .alpona-breathe,
+  .brass-mote {
     animation: none;
   }
   .ticket-hover:hover {

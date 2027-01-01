@@ -17,6 +17,7 @@ import {
 import type { SessionUser } from "@/lib/auth";
 import { useApp } from "@/components/app-providers";
 import { BrandMark } from "@/components/brand-mark";
+import { HeritageBackdrop } from "@/components/heritage-backdrop";
 import { LanguageToggle, ThemeToggle } from "@/components/ui-controls";
 
 export function AppShell({
@@ -65,9 +66,10 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-bg text-text cream-grid-bg flex flex-col lg:flex-row relative">
+      <HeritageBackdrop subtle />
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-border bg-surface/95 backdrop-blur-sm z-20">
         <div className="h-16 px-5 border-b border-border flex items-center gap-3">
           <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center shrink-0">
             <BrandMark className="w-6 h-6" />
@@ -123,7 +125,7 @@ export function AppShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
+      <div className="flex-1 flex flex-col lg:pl-64 min-w-0 relative z-10">
         {/* Top Header */}
         <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 border-b border-border bg-surface/95 backdrop-blur-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

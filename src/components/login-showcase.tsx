@@ -17,6 +17,7 @@ import {
 import { useApp } from "@/components/app-providers";
 import { formatCurrency, formatNumber } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-mark";
+import { HeritageBackdrop } from "@/components/heritage-backdrop";
 import { LanguageToggle, ThemeToggle } from "@/components/ui-controls";
 
 function HandiIllustration() {
@@ -75,34 +76,6 @@ function HandiIllustration() {
         strokeLinecap="round"
       />
       <circle cx="60" cy="63" r="3" fill="var(--accent)" />
-    </svg>
-  );
-}
-
-function CornerMotif({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 180 180"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M0 160C35 160 60 135 60 100C60 65 85 40 120 40C145 40 165 20 165 0"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        opacity="0.35"
-      />
-      <path
-        d="M0 125C25 125 45 105 45 80C45 55 65 35 90 35"
-        stroke="var(--accent)"
-        strokeWidth="1"
-        strokeDasharray="4 6"
-        opacity="0.45"
-      />
-      <circle cx="60" cy="100" r="3" fill="var(--accent)" opacity="0.5" />
-      <circle cx="120" cy="40" r="2.5" fill="currentColor" opacity="0.35" />
     </svg>
   );
 }
@@ -282,9 +255,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
 
   return (
     <div ref={rootRef} className="min-h-screen bg-bg text-text cream-grid-bg relative overflow-x-clip">
-      {/* Subtle heritage corner linework */}
-      <CornerMotif className="pointer-events-none select-none w-44 h-44 text-primary fixed top-0 right-0 -scale-x-100 opacity-70 hidden sm:block" />
-      <CornerMotif className="pointer-events-none select-none w-40 h-40 text-primary fixed bottom-0 left-0 opacity-50 hidden lg:block" />
+      <HeritageBackdrop />
 
       {/* Top Bar */}
       <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
