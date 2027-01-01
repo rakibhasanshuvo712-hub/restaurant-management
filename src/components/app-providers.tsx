@@ -38,10 +38,19 @@ export function AppProviders({
       document.documentElement.classList.toggle("dark", initialTheme === "dark");
       return;
     }
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const resolved: AppTheme = prefersDark ? "dark" : "light";
-    setThemeState(resolved);
-    document.documentElement.classList.toggle("dark", resolved === "dark");
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = (isDark: boolean) => {
+      const resolved: AppTheme = isDark ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", isDark);
+      setThemeState(resolved);
+    };
+    const rafId = requestAnimationFrame(() => apply(mq.matches));
+    const onChange = (e: MediaQueryListEvent) => apply(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => {
+      cancelAnimationFrame(rafId);
+      mq.removeEventListener("change", onChange);
+    };
   }, [initialTheme]);
 
   useEffect(() => {

@@ -60,7 +60,10 @@ export function TablesView({ role }: { role: Role }) {
   }, [dict.common.networkError]);
 
   useEffect(() => {
-    loadTables();
+    const timer = setTimeout(() => {
+      void loadTables();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadTables]);
 
   function openCreate() {

@@ -43,6 +43,28 @@ type MenuItemRow = {
   category: { id: string; nameBn: string; nameEn: string };
 };
 
+function MenuItemPhoto({ src, alt }: { src: string | null; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) {
+    return (
+      <div className="text-primary/60 flex flex-col items-center gap-1">
+        <PlateFallbackMark className="w-14 h-14" />
+      </div>
+    );
+  }
+  return (
+    // User-provided external menu photo URLs can come from any host; keep lazy loading + onError fallback.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="w-full h-full object-cover"
+    />
+  );
+}
+
 export function MenuView({
   role,
   currencySymbol,
@@ -452,18 +474,7 @@ export function MenuView({
                 }`}
               >
                 <div className="h-36 bg-surface-2 border-b border-border flex items-center justify-center relative overflow-hidden">
-                  {item.photoUrl ? (
-                    <img
-                      src={item.photoUrl}
-                      alt={name}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="text-primary/60 flex flex-col items-center gap-1">
-                      <PlateFallbackMark className="w-14 h-14" />
-                    </div>
-                  )}
+                  <MenuItemPhoto src={item.photoUrl} alt={name} />
                   <span
                     className={`absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md text-xs font-semibold ${
                       item.isAvailable

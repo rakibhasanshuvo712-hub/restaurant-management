@@ -66,7 +66,10 @@ export function UsersView({
   }, [dict.common.networkError]);
 
   useEffect(() => {
-    loadUsers();
+    const timer = setTimeout(() => {
+      void loadUsers();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [loadUsers]);
 
   async function handleCreate(e: React.FormEvent) {

@@ -35,13 +35,17 @@ export async function PATCH(req: NextRequest) {
 
   const user = await getSessionUser();
   if (user) {
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        ...(parsed.data.language ? { language: parsed.data.language } : {}),
-        ...(parsed.data.theme ? { theme: parsed.data.theme } : {}),
-      },
-    });
+    try {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          ...(parsed.data.language ? { language: parsed.data.language } : {}),
+          ...(parsed.data.theme ? { theme: parsed.data.theme } : {}),
+        },
+      });
+    } catch {
+      // Cookie already persisted; avoid 500 on transient DB error
+    }
   }
 
   return Response.json({ ok: true });
