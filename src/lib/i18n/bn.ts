@@ -155,6 +155,13 @@ export const bn = {
     phase4Desc: "স্টক, রিপোর্ট, বাকি তালিকা, অডিট লগ ও ব্যাকআপ।",
     recentActivity: "সাম্প্রতিক কার্যক্রম",
     noActivity: "এখনো কোনো কার্যক্রম রেকর্ড হয়নি।",
+    adminAnalyticsTitle: "অ্যাডমিন বিশ্লেষণ ও গ্রাফ",
+    chart7DayTitle: "গত ৭ দিনের বিক্রি বনাম খরচ",
+    chart7DayEmpty: "গত ৭ দিনে এখনো কোনো বিক্রি বা খরচ লেখা হয়নি।",
+    chartTableStatusTitle: "টেবিলের অবস্থা",
+    chartMenuStatusTitle: "মেনু প্রাপ্যতা",
+    netProfit7d: "৭ দিনের নিট লাভ",
+    netLoss7d: "৭ দিনের নিট ক্ষতি",
   },
 
   tables: {

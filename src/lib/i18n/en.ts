@@ -156,6 +156,13 @@ export const en = {
     phase4Desc: "Inventory, reports, due list, audit log & backups.",
     recentActivity: "Recent activity",
     noActivity: "No activity recorded yet.",
+    adminAnalyticsTitle: "Admin analytics & graphs",
+    chart7DayTitle: "Last 7 days: Sales vs Expenses",
+    chart7DayEmpty: "No sales or expenses recorded in the last 7 days.",
+    chartTableStatusTitle: "Table occupancy",
+    chartMenuStatusTitle: "Menu availability",
+    netProfit7d: "7-day net profit",
+    netLoss7d: "7-day net loss",
   },
 
   tables: {

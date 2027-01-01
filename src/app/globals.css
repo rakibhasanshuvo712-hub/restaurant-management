@@ -126,22 +126,24 @@ h1, h2, h3, .font-display {
   border-radius: inherit;
 }
 
-/* Fast, GPU-friendly warm Bengali hospitality parchment background (no expensive feTurbulence filter) */
+/* Fast, GPU-friendly rich Bengali hospitality parchment background */
 .cream-grid-bg {
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 80% 60% at 8% 4%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 62%),
-    radial-gradient(ellipse 72% 56% at 94% 12%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 58%),
-    radial-gradient(ellipse 75% 50% at 50% 98%, color-mix(in srgb, var(--brass) 13%, transparent), transparent 60%);
+    radial-gradient(ellipse 85% 62% at 6% 4%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 76% 58% at 96% 10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 56%),
+    radial-gradient(ellipse 80% 52% at 48% 98%, color-mix(in srgb, var(--brass) 18%, transparent), transparent 58%),
+    radial-gradient(circle at 22% 72%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 44%);
   background-repeat: no-repeat;
 }
 
 html.dark .cream-grid-bg {
   background-color: var(--bg);
   background-image:
-    radial-gradient(ellipse 75% 58% at 10% 6%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 62%),
-    radial-gradient(ellipse 68% 55% at 92% 14%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 58%),
-    radial-gradient(ellipse 72% 52% at 48% 98%, color-mix(in srgb, var(--brass) 11%, transparent), transparent 60%);
+    radial-gradient(ellipse 82% 60% at 8% 6%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 74% 58% at 94% 12%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 56%),
+    radial-gradient(ellipse 78% 54% at 48% 98%, color-mix(in srgb, var(--brass) 16%, transparent), transparent 58%),
+    radial-gradient(circle at 24% 72%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 44%);
   background-repeat: no-repeat;
 }
 

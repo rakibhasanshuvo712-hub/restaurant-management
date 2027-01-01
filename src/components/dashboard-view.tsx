@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { useApp } from "@/components/app-providers";
-import { formatDateTime, formatNumber } from "@/lib/i18n";
+import { formatCurrency, formatDate, formatDateTime, formatNumber } from "@/lib/i18n";
 
 type DashboardStats = {
   totalTables: number;
@@ -29,6 +29,12 @@ type DashboardStats = {
     action: string;
     createdAt: string;
   }[];
+  adminChart: {
+    sales7d: number;
+    expenses7d: number;
+    profit7d: number;
+    series: { date: string; sales: number; expenses: number }[];
+  } | null;
 };
 
 export function DashboardView({
@@ -196,6 +202,211 @@ export function DashboardView({
           )}
         </div>
       </section>
+
+      {/* Admin-Only Analytics Graphs (zero external chart library bloat) */}
+      {user.role === "ADMIN" && stats.adminChart && (() => {
+        const chart = stats.adminChart;
+        const maxBar = Math.max(1, ...chart.series.map((p) => Math.max(p.sales, p.expenses)));
+        const hasLedgerData = chart.sales7d > 0 || chart.expenses7d > 0;
+
+        // Donut ring math (radius 42 -> circumference ~263.9)
+        const totalTbl = Math.max(1, stats.totalTables);
+        const circ = 2 * Math.PI * 42;
+        const freeLen = (stats.freeTables / totalTbl) * circ;
+        const occLen = (stats.occupiedTables / totalTbl) * circ;
+        const billLen = (stats.billPendingTables / totalTbl) * circ;
+
+        const availPct =
+          stats.totalMenuItems > 0
+            ? Math.round((stats.availableItems / stats.totalMenuItems) * 100)
+            : 0;
+        const soldPct = stats.totalMenuItems > 0 ? 100 - availPct : 0;
+
+        return (
+          <section className="flex flex-col gap-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-xl font-semibold text-text">
+                {dict.dashboard.adminAnalyticsTitle}
+              </h2>
+              <Link
+                href="/ledger"
+                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1"
+              >
+                <span>{dict.dashboard.goToLedger}</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              {/* 7-Day Sales vs Expenses Bar Chart */}
+              <div className="lg:col-span-7 ticket-card ticket-enter rounded-xl p-5 flex flex-col gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-display text-lg font-semibold text-text">
+                      {dict.dashboard.chart7DayTitle}
+                    </h3>
+                    <p
+                      className={`text-xs font-semibold tabular-nums mt-0.5 ${
+                        chart.profit7d >= 0 ? "text-success" : "text-danger"
+                      }`}
+                    >
+                      {chart.profit7d >= 0 ? dict.dashboard.netProfit7d : dict.dashboard.netLoss7d}:{" "}
+                      {formatCurrency(Math.abs(chart.profit7d), lang, user.currencySymbol)}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-medium text-muted">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-success inline-block" />
+                      {dict.ledger.sales}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-danger inline-block" />
+                      {dict.ledger.expenses}
+                    </span>
+                  </div>
+                </div>
+
+                {!hasLedgerData ? (
+                  <p className="text-sm text-muted py-10 text-center">
+                    {dict.dashboard.chart7DayEmpty}
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto no-scrollbar">
+                    <div className="flex items-end justify-between gap-2 h-44 min-w-[290px] pt-3 border-b border-border px-1">
+                      {chart.series.map((pt) => {
+                        const sH = pt.sales > 0 ? Math.max(4, Math.round((pt.sales / maxBar) * 136)) : 0;
+                        const eH =
+                          pt.expenses > 0 ? Math.max(4, Math.round((pt.expenses / maxBar) * 136)) : 0;
+                        return (
+                          <div key={pt.date} className="flex-1 flex flex-col items-center gap-1.5">
+                            <div className="flex items-end gap-1 h-[140px]">
+                              <div
+                                title={`${dict.ledger.sales}: ${formatCurrency(pt.sales, lang, user.currencySymbol)}`}
+                                className="w-3.5 sm:w-4 rounded-t bg-success transition-all"
+                                style={{ height: `${sH}px` }}
+                              />
+                              <div
+                                title={`${dict.ledger.expenses}: ${formatCurrency(pt.expenses, lang, user.currencySymbol)}`}
+                                className="w-3.5 sm:w-4 rounded-t bg-danger transition-all"
+                                style={{ height: `${eH}px` }}
+                              />
+                            </div>
+                            <span className="text-[10px] text-muted tabular-nums whitespace-nowrap">
+                              {formatDate(pt.date, lang).split(" ")[0]}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Right column: Table Occupancy Donut + Menu Availability Bars */}
+              <div className="lg:col-span-5 flex flex-col gap-4">
+                <div className="ticket-card ticket-enter rounded-xl p-5 flex items-center gap-5">
+                  <div className="relative w-28 h-28 shrink-0">
+                    <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90" aria-hidden="true">
+                      <circle cx="50" cy="50" r="42" fill="none" stroke="var(--surface-2)" strokeWidth="11" />
+                      {stats.freeTables > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          fill="none"
+                          stroke="var(--success)"
+                          strokeWidth="11"
+                          strokeDasharray={`${freeLen} ${circ}`}
+                          strokeDashoffset={0}
+                        />
+                      )}
+                      {stats.occupiedTables > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          fill="none"
+                          stroke="var(--danger)"
+                          strokeWidth="11"
+                          strokeDasharray={`${occLen} ${circ}`}
+                          strokeDashoffset={-freeLen}
+                        />
+                      )}
+                      {stats.billPendingTables > 0 && (
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          fill="none"
+                          stroke="var(--warning)"
+                          strokeWidth="11"
+                          strokeDasharray={`${billLen} ${circ}`}
+                          strokeDashoffset={-(freeLen + occLen)}
+                        />
+                      )}
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="font-display text-2xl font-bold text-text tabular-nums leading-none">
+                        {formatNumber(stats.totalTables, lang)}
+                      </span>
+                      <span className="text-[10px] text-muted mt-0.5">{dict.tables.title}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-xs min-w-0">
+                    <h3 className="font-display text-base font-semibold text-text mb-1">
+                      {dict.dashboard.chartTableStatusTitle}
+                    </h3>
+                    <span className="inline-flex items-center gap-2 text-text tabular-nums">
+                      <span className="w-2.5 h-2.5 rounded-full bg-success shrink-0" />
+                      {dict.tables.statusFree}: {formatNumber(stats.freeTables, lang)}
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-text tabular-nums">
+                      <span className="w-2.5 h-2.5 rounded-full bg-danger shrink-0" />
+                      {dict.tables.statusOccupied}: {formatNumber(stats.occupiedTables, lang)}
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-text tabular-nums">
+                      <span className="w-2.5 h-2.5 rounded-full bg-warning shrink-0" />
+                      {dict.tables.statusBillPending}: {formatNumber(stats.billPendingTables, lang)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="ticket-card ticket-enter rounded-xl p-5 flex flex-col gap-3">
+                  <h3 className="font-display text-base font-semibold text-text">
+                    {dict.dashboard.chartMenuStatusTitle}
+                  </h3>
+                  <div className="flex flex-col gap-2 text-xs">
+                    <div className="flex items-center justify-between text-text tabular-nums">
+                      <span>{dict.dashboard.availableItems}</span>
+                      <span className="font-semibold text-success">
+                        {formatNumber(stats.availableItems, lang)} ({formatNumber(availPct, lang)}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-surface-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-success transition-all"
+                        style={{ width: `${availPct}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-text tabular-nums mt-1">
+                      <span>{dict.dashboard.soldOutItems}</span>
+                      <span className="font-semibold text-danger">
+                        {formatNumber(stats.soldOutItems, lang)} ({formatNumber(soldPct, lang)}%)
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full bg-surface-2 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-danger transition-all"
+                        style={{ width: `${soldPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Bottom Split: Build Phases (Admin/Manager) + Recent Activity (Admin only) */}
       {!isStaff && (

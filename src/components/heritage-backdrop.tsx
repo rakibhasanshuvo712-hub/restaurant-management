@@ -41,7 +41,7 @@ export function HeritageBackdrop({ subtle = false }: { subtle?: boolean }) {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={`absolute -top-28 -right-28 w-[420px] h-[420px] sm:w-[640px] sm:h-[640px] text-primary ${
-          subtle ? "opacity-[0.055]" : "opacity-[0.16] dark:opacity-[0.20]"
+          subtle ? "opacity-[0.075]" : "opacity-[0.20] dark:opacity-[0.25]"
         }`}
       >
         <circle cx="320" cy="320" r="290" stroke="currentColor" strokeWidth="1.1" />
@@ -133,6 +133,20 @@ export function HeritageBackdrop({ subtle = false }: { subtle?: boolean }) {
           <span className="brass-mote" style={{ top: "86%", left: "40%", animationDelay: "2.1s" }} />
         </>
       )}
+
+      {/* Subtle antique-brass corner diamond lattice (lightweight, crisp vector) */}
+      <svg
+        viewBox="0 0 120 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={`absolute bottom-8 right-6 w-24 h-24 sm:w-28 sm:h-28 text-accent hidden sm:block ${
+          subtle ? "opacity-[0.09]" : "opacity-[0.22]"
+        }`}
+      >
+        <path d="M60 12L108 60L60 108L12 60Z" stroke="var(--brass)" strokeWidth="1" />
+        <path d="M60 28L92 60L60 92L28 60Z" stroke="currentColor" strokeWidth="0.9" strokeDasharray="3 5" />
+        <circle cx="60" cy="60" r="4" fill="var(--brass)" opacity="0.7" />
+      </svg>
 
       {/* Subtle top antique-brass hairline rule */}
       <div
