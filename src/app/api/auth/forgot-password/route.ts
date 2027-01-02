@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
   });
 
   // Always return ok to avoid leaking which emails exist
-  if (!user || user.isBanned || user.deletedAt !== null) {
+  if (!user || !user.email || user.isBanned || user.deletedAt !== null) {
     return Response.json({ ok: true });
   }
 

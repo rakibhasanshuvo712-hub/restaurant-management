@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validation";
+import { isSubscriptionExpired, normalizeMobile } from "@/lib/plans";
 
 export async function POST(req: NextRequest) {
   if (!isDatabaseConfigured()) {
@@ -30,12 +31,17 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "VALIDATION_ERROR" }, { status: 400 });
   }
 
+  const rawIdentifier = (parsed.data.identifier ?? parsed.data.email ?? "").trim();
+  const isEmail = rawIdentifier.includes("@");
+  const normalizedEmail = rawIdentifier.toLowerCase();
+  const normalizedMobile = normalizeMobile(rawIdentifier);
+
   const ip =
     req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     req.headers.get("x-real-ip")?.trim() ||
     "local";
-  const rateKey = `login:${ip}:${parsed.data.email}`;
-  const limit = checkRateLimit(rateKey, 8, 1000 * 60 * 10);
+  const rateKey = `login:${ip}:${isEmail ? normalizedEmail : normalizedMobile}`;
+  const limit = checkRateLimit(rateKey, 10, 1000 * 60 * 10);
   if (!limit.allowed) {
     return Response.json(
       { error: "RATE_LIMITED", retryAfterSec: limit.retryAfterSec },
@@ -43,20 +49,33 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const user = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
+  const user = await prisma.user.findFirst({
+    where: isEmail
+      ? { email: normalizedEmail }
+      : {
+          OR: [{ mobile: normalizedMobile }, { mobile: rawIdentifier }],
+        },
     select: {
       id: true,
       restaurantId: true,
       name: true,
       email: true,
+      mobile: true,
       passwordHash: true,
       role: true,
       staffPosition: true,
       isBanned: true,
       deletedAt: true,
+      mustChangePassword: true,
       language: true,
       theme: true,
+      restaurant: {
+        select: {
+          status: true,
+          isLocked: true,
+          subscriptionEndsAt: true,
+        },
+      },
     },
   });
 
@@ -73,12 +92,15 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "ACCOUNT_BANNED" }, { status: 403 });
   }
 
+  if (user.role !== "SUPER_ADMIN" && user.restaurant?.status === "BANNED") {
+    return Response.json({ error: "ACCOUNT_BANNED" }, { status: 403 });
+  }
+
   resetRateLimit(rateKey);
 
   const { token, expiresAt } = await createSession(user.id);
   await setSessionCookie(token, expiresAt);
 
-  // Sync user's saved language and theme cookies
   const cookieStore = await cookies();
   cookieStore.set(LANG_COOKIE_NAME, user.language, {
     path: "/",
@@ -100,13 +122,27 @@ export async function POST(req: NextRequest) {
     entityId: user.id,
   });
 
+  const isExpired =
+    user.role !== "SUPER_ADMIN" && isSubscriptionExpired(user.restaurant?.subscriptionEndsAt);
+  const isLocked =
+    user.role !== "SUPER_ADMIN" &&
+    Boolean(user.restaurant?.isLocked || user.restaurant?.status === "LOCKED");
+
+  let redirectTo = "/dashboard";
+  if (user.mustChangePassword) redirectTo = "/change-password";
+  else if (user.role === "SUPER_ADMIN") redirectTo = "/super-admin";
+  else if (isLocked || isExpired) redirectTo = "/billing";
+
   return Response.json({
+    redirectTo,
     user: {
       id: user.id,
       name: user.name,
       email: user.email,
+      mobile: user.mobile,
       role: user.role,
       staffPosition: user.staffPosition,
+      mustChangePassword: user.mustChangePassword,
       language: user.language,
       theme: user.theme,
     },

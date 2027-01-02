@@ -11,5 +11,14 @@ export default async function ProtectedLayout({
   if (!user) {
     redirect("/login");
   }
+  if (user.mustChangePassword) {
+    redirect("/change-password");
+  }
+  if (user.isSuperAdmin) {
+    redirect("/super-admin");
+  }
+  if (user.restaurantBanned || user.restaurantLocked || user.subscriptionExpired) {
+    redirect("/billing");
+  }
   return <AppShell user={user}>{children}</AppShell>;
 }

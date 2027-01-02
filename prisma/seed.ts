@@ -4,6 +4,37 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
+  // 1. Seed Super Admin strictly from .env (never hardcoded passwords)
+  const superEmail = process.env.SUPER_ADMIN_EMAIL?.trim().toLowerCase();
+  const superPassword = process.env.SUPER_ADMIN_PASSWORD?.trim();
+  const superName = process.env.SUPER_ADMIN_NAME?.trim() || "Super Admin (Owner)";
+
+  if (superEmail && superPassword) {
+    const superHash = await bcrypt.hash(superPassword, 12);
+    await prisma.user.upsert({
+      where: { email: superEmail },
+      update: { role: Role.SUPER_ADMIN, isBanned: false, deletedAt: null },
+      create: {
+        restaurantId: null,
+        name: superName,
+        email: superEmail,
+        passwordHash: superHash,
+        role: Role.SUPER_ADMIN,
+        language: "bn",
+        theme: "light",
+      },
+    });
+    console.log(`Super Admin ready for ${superEmail}`);
+  } else {
+    console.log(
+      "SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD not set in .env — skipping Super Admin seed."
+    );
+  }
+
+  // 2. Ensure sample restaurant exists with active 30-day subscription
+  const now = new Date();
+  const plus30 = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 30);
+
   const existing = await prisma.restaurant.findFirst();
   const restaurant =
     existing ??
@@ -11,23 +42,32 @@ async function main() {
       data: {
         nameBn: "রসনা ভোজ",
         nameEn: "Rosona Bhoj",
+        ownerName: "রেস্টুরেন্ট মালিক (Admin)",
+        ownerMobile: "01700000001",
         addressBn: "ধানমন্ডি, ঢাকা (সেটিংস থেকে পরিবর্তন করুন)",
         addressEn: "Dhanmondi, Dhaka (update in Settings)",
-        phone: "",
+        phone: "01700000001",
         vatEnabled: false,
         vatRate: 5,
         receiptFooterBn: "ধন্যবাদ, আবার আসবেন।",
         receiptFooterEn: "Thank you, please visit again.",
         defaultLanguage: "bn",
         currencySymbol: "৳",
+        plan: "STANDARD",
+        monthlyPrice: 1499,
+        status: "ACTIVE",
+        isLocked: false,
+        subscriptionStartsAt: now,
+        subscriptionEndsAt: plus30,
       },
     }));
 
-  // Demo accounts — change passwords after first login
+  // Demo accounts for the sample restaurant — change passwords after first login
   const demoUsers = [
     {
       name: "রেস্টুরেন্ট মালিক (Admin)",
       email: "admin@rosona.local",
+      mobile: "01700000001",
       password: "ChangeMe#Admin1",
       role: Role.ADMIN,
       staffPosition: null as StaffPosition | null,
@@ -35,6 +75,7 @@ async function main() {
     {
       name: "ম্যানেজার (Manager)",
       email: "manager@rosona.local",
+      mobile: "01700000002",
       password: "ChangeMe#Manager1",
       role: Role.MANAGER,
       staffPosition: null as StaffPosition | null,
@@ -42,6 +83,7 @@ async function main() {
     {
       name: "ওয়েটার (Waiter)",
       email: "staff@rosona.local",
+      mobile: "01700000003",
       password: "ChangeMe#Staff1",
       role: Role.STAFF,
       staffPosition: StaffPosition.WAITER,
@@ -52,11 +94,12 @@ async function main() {
     const passwordHash = await bcrypt.hash(u.password, 12);
     await prisma.user.upsert({
       where: { email: u.email },
-      update: {},
+      update: { mobile: u.mobile },
       create: {
         restaurantId: restaurant.id,
         name: u.name,
         email: u.email,
+        mobile: u.mobile,
         passwordHash,
         role: u.role,
         staffPosition: u.staffPosition,
@@ -66,7 +109,6 @@ async function main() {
     });
   }
 
-  // Seed categories & sample Bangladeshi menu items if empty
   const catCount = await prisma.category.count({ where: { restaurantId: restaurant.id } });
   if (catCount === 0) {
     const categoriesData = [
@@ -181,7 +223,6 @@ async function main() {
     }
   }
 
-  // Seed 8 dining tables if empty
   const tableCount = await prisma.diningTable.count({ where: { restaurantId: restaurant.id } });
   if (tableCount === 0) {
     const tables = [

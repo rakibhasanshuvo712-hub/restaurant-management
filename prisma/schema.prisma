@@ -9,6 +9,7 @@ datasource db {
 }
 
 enum Role {
+  SUPER_ADMIN
   ADMIN
   MANAGER
   STAFF
@@ -41,22 +42,55 @@ enum LedgerType {
   EXPENSE
 }
 
+enum SubscriptionPlan {
+  BASIC
+  STANDARD
+  PRO
+}
+
+enum RestaurantStatus {
+  ACTIVE
+  LOCKED
+  BANNED
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum PaymentMethod {
+  BKASH
+  CASH
+  MANUAL
+}
+
 model Restaurant {
-  id              String        @id @default(cuid())
-  nameBn          String
-  nameEn          String
-  logoUrl         String?
-  addressBn       String?
-  addressEn       String?
-  phone           String?
-  vatEnabled      Boolean       @default(false)
-  vatRate         Decimal       @default(5.00) @db.Decimal(5, 2)
-  receiptFooterBn String?
-  receiptFooterEn String?
-  defaultLanguage Language      @default(bn)
-  currencySymbol  String        @default("৳")
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id                   String           @id @default(cuid())
+  nameBn               String
+  nameEn               String
+  ownerName            String?
+  ownerMobile          String?
+  logoUrl              String?
+  addressBn            String?
+  addressEn            String?
+  phone                String?
+  vatEnabled           Boolean          @default(false)
+  vatRate              Decimal          @default(5.00) @db.Decimal(5, 2)
+  receiptFooterBn      String?
+  receiptFooterEn      String?
+  defaultLanguage      Language         @default(bn)
+  currencySymbol       String           @default("৳")
+  plan                 SubscriptionPlan @default(STANDARD)
+  monthlyPrice         Decimal          @default(1499.00) @db.Decimal(10, 2)
+  status               RestaurantStatus @default(ACTIVE)
+  isLocked             Boolean          @default(false)
+  lockedReason         String?
+  subscriptionStartsAt DateTime?
+  subscriptionEndsAt   DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
 
   users           User[]
   categories      Category[]
@@ -64,24 +98,31 @@ model Restaurant {
   tables          DiningTable[]
   auditLogs       AuditLog[]
   ledgerEntries   LedgerEntry[]
+  subscriptions   Subscription[]
+  paymentRequests PaymentRequest[]
+  originRequests  RestaurantRequest[] @relation("ApprovedRestaurant")
+
+  @@index([status, subscriptionEndsAt])
 }
 
 model User {
-  id            String         @id @default(cuid())
-  restaurantId  String
-  restaurant    Restaurant     @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
-  name          String
-  email         String         @unique
-  passwordHash  String
-  role          Role           @default(STAFF)
-  staffPosition StaffPosition?
-  isBanned      Boolean        @default(false)
-  bannedAt      DateTime?
-  deletedAt     DateTime?
-  language      Language       @default(bn)
-  theme         Theme          @default(light)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id                 String         @id @default(cuid())
+  restaurantId       String?
+  restaurant         Restaurant?    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  name               String
+  email              String?        @unique
+  mobile             String?        @unique
+  passwordHash       String
+  role               Role           @default(STAFF)
+  staffPosition      StaffPosition?
+  isBanned           Boolean        @default(false)
+  bannedAt           DateTime?
+  deletedAt          DateTime?
+  mustChangePassword Boolean        @default(false)
+  language           Language       @default(bn)
+  theme              Theme          @default(light)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
   sessions      Session[]
   resetTokens   PasswordResetToken[]
@@ -90,6 +131,7 @@ model User {
 
   @@index([restaurantId, role])
   @@index([email])
+  @@index([mobile])
 }
 
 model Session {
@@ -114,6 +156,69 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+model RestaurantRequest {
+  id                   String           @id @default(cuid())
+  ownerName            String
+  restaurantName       String
+  mobile               String
+  address              String
+  plan                 SubscriptionPlan @default(STANDARD)
+  monthlyPrice         Decimal          @default(1499.00) @db.Decimal(10, 2)
+  status               RequestStatus    @default(PENDING)
+  rejectNote           String?
+  approvedRestaurantId String?
+  approvedRestaurant   Restaurant?      @relation("ApprovedRestaurant", fields: [approvedRestaurantId], references: [id], onDelete: SetNull)
+  reviewedById         String?
+  reviewedByName       String?
+  reviewedAt           DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([mobile])
+}
+
+model Subscription {
+  id            String           @id @default(cuid())
+  restaurantId  String
+  restaurant    Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  plan          SubscriptionPlan
+  monthlyPrice  Decimal          @db.Decimal(10, 2)
+  startsAt      DateTime
+  endsAt        DateTime
+  paymentMethod PaymentMethod    @default(BKASH)
+  transactionId String?
+  note          String?
+  createdById   String?
+  createdByName String
+  createdAt     DateTime         @default(now())
+
+  @@index([restaurantId, createdAt])
+  @@index([endsAt])
+}
+
+model PaymentRequest {
+  id             String           @id @default(cuid())
+  restaurantId   String
+  restaurant     Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  amount         Decimal          @db.Decimal(10, 2)
+  bkashNumber    String           @default("01319-124986")
+  senderMobile   String
+  transactionId  String
+  plan           SubscriptionPlan
+  status         RequestStatus    @default(PENDING)
+  rejectNote     String?
+  reviewedById   String?
+  reviewedByName String?
+  reviewedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([status, createdAt])
+  @@index([restaurantId, createdAt])
+  @@index([transactionId])
 }
 
 model Category {
@@ -171,20 +276,21 @@ model DiningTable {
 }
 
 model AuditLog {
-  id           String     @id @default(cuid())
-  restaurantId String
-  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  id           String      @id @default(cuid())
+  restaurantId String?
+  restaurant   Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
   actorId      String?
-  actor        User?      @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  actor        User?       @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
   actorName    String
   action       String
   entityType   String
   entityId     String?
   details      Json?
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime    @default(now())
 
   @@index([restaurantId, createdAt])
   @@index([restaurantId, action])
+  @@index([createdAt])
 }
 
 model LedgerEntry {

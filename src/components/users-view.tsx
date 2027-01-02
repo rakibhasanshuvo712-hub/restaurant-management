@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Ban, Loader2, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
+import { Ban, KeyRound, Loader2, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import type { Role } from "@prisma/client";
 import { useApp } from "@/components/app-providers";
 import { formatDate } from "@/lib/i18n";
@@ -16,7 +16,8 @@ import {
 type UserRow = {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
+  mobile: string | null;
   role: Role;
   staffPosition: "WAITER" | "CASHIER" | "KITCHEN" | null;
   isBanned: boolean;
@@ -41,6 +42,7 @@ export function UsersView({
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [mobile, setMobile] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState<Role>("STAFF");
@@ -48,6 +50,8 @@ export function UsersView({
 
   const [banTarget, setBanTarget] = useState<UserRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<UserRow | null>(null);
+  const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
+  const [resetPwd, setResetPwd] = useState("");
   const [acting, setActing] = useState(false);
 
   const loadUsers = useCallback(async () => {
@@ -82,7 +86,8 @@ export function UsersView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
-          email,
+          mobile: mobile || undefined,
+          email: email || undefined,
           password,
           role: isAdmin ? role : "STAFF",
           staffPosition: (isAdmin ? role : "STAFF") === "STAFF" ? position : null,
@@ -91,12 +96,14 @@ export function UsersView({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (data.error === "EMAIL_EXISTS") setFormError(dict.users.emailExists);
+        else if (data.error === "MOBILE_EXISTS") setFormError(dict.users.mobileExists);
         else if (data.error === "MANAGER_ONLY_STAFF") setFormError(dict.users.managerOnlyStaff);
         else setFormError(dict.common.unexpectedError);
         return;
       }
       setAddOpen(false);
       setName("");
+      setMobile("");
       setEmail("");
       setPassword("");
       toast(dict.common.savedSuccess, "success");
@@ -149,6 +156,28 @@ export function UsersView({
     }
   }
 
+  async function submitResetPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!resetTarget) return;
+    setActing(true);
+    try {
+      const res = await fetch(`/api/users/${resetTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resetPassword: resetPwd }),
+      });
+      if (!res.ok) {
+        toast(dict.common.unexpectedError, "error");
+        return;
+      }
+      setResetTarget(null);
+      setResetPwd("");
+      toast(dict.users.resetPasswordDone, "success");
+    } finally {
+      setActing(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-5">
@@ -196,7 +225,9 @@ export function UsersView({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold text-text truncate">{u.name}</p>
-                      <p className="text-xs text-muted truncate">{u.email}</p>
+                      <p className="text-xs text-muted truncate tabular-nums">
+                        {u.mobile || u.email}
+                      </p>
                     </div>
                     <span
                       className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold shrink-0 ${
@@ -279,7 +310,7 @@ export function UsersView({
                     <tr key={u.id} className="hover:bg-surface-2/40 transition">
                       <td className="py-3.5 px-4">
                         <p className="font-semibold text-text">{u.name}</p>
-                        <p className="text-xs text-muted">{u.email}</p>
+                        <p className="text-xs text-muted tabular-nums">{u.mobile || u.email}</p>
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="inline-flex items-center px-2.5 py-1 rounded-md bg-primary-soft text-primary text-xs font-medium">
@@ -329,6 +360,20 @@ export function UsersView({
                           {canDelete && (
                             <button
                               type="button"
+                              onClick={() => {
+                                setResetTarget(u);
+                                setResetPwd("");
+                              }}
+                              aria-label={dict.users.resetPassword}
+                              title={dict.users.resetPassword}
+                              className="h-9 px-2.5 rounded-lg border border-border text-primary text-xs font-medium hover:bg-primary-soft inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <KeyRound className="w-3.5 h-3.5" strokeWidth={1.75} />
+                            </button>
+                          )}
+                          {canDelete && (
+                            <button
+                              type="button"
                               onClick={() => setDeleteTarget(u)}
                               aria-label={dict.users.deleteUser}
                               className="h-9 px-3 rounded-lg border border-border text-danger text-xs font-medium hover:bg-danger-soft inline-flex items-center gap-1.5 cursor-pointer"
@@ -367,10 +412,20 @@ export function UsersView({
             />
           </div>
           <div>
+            <label className="block text-sm font-medium text-text mb-1">{dict.users.mobile}</label>
+            <input
+              type="tel"
+              required
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              placeholder="01XXXXXXXXX"
+              className="w-full h-11 px-3 rounded-lg border border-border bg-bg text-text tabular-nums"
+            />
+          </div>
+          <div>
             <label className="block text-sm font-medium text-text mb-1">{dict.users.email}</label>
             <input
               type="email"
-              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full h-11 px-3 rounded-lg border border-border bg-bg text-text"
@@ -438,6 +493,45 @@ export function UsersView({
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />}
               <span>{dict.common.save}</span>
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(resetTarget)}
+        title={dict.users.resetPasswordTitle}
+        onClose={() => setResetTarget(null)}
+      >
+        <form onSubmit={submitResetPassword} className="flex flex-col gap-4">
+          <p className="text-sm text-muted">{resetTarget?.name}</p>
+          <div>
+            <label className="block text-sm font-medium text-text mb-1">
+              {dict.password.newPassword}
+            </label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              value={resetPwd}
+              onChange={(e) => setResetPwd(e.target.value)}
+              className="w-full h-11 px-3 rounded-lg border border-border bg-bg text-text"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setResetTarget(null)}
+              className="h-11 px-4 rounded-lg border border-border text-sm cursor-pointer"
+            >
+              {dict.common.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={acting}
+              className="h-11 px-5 rounded-lg bg-primary text-white text-sm font-medium cursor-pointer disabled:opacity-60"
+            >
+              {dict.common.save}
             </button>
           </div>
         </form>

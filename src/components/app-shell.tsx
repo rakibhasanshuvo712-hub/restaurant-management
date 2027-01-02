@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  CreditCard,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -17,6 +19,8 @@ import {
 } from "lucide-react";
 import type { SessionUser } from "@/lib/auth";
 import { useApp } from "@/components/app-providers";
+import { formatNumber } from "@/lib/i18n";
+import { EXPIRY_WARNING_DAYS } from "@/lib/plans";
 import { BrandMark } from "@/components/brand-mark";
 import { HeritageBackdrop } from "@/components/heritage-backdrop";
 import { SiteFooter } from "@/components/site-footer";
@@ -56,6 +60,18 @@ export function AppShell({
       label: dict.nav.settings,
       icon: Settings,
       show: user.role === "ADMIN",
+    },
+    {
+      href: "/billing",
+      label: dict.nav.billing,
+      icon: CreditCard,
+      show: user.role === "ADMIN",
+    },
+    {
+      href: "/change-password",
+      label: dict.nav.changePassword,
+      icon: KeyRound,
+      show: true,
     },
   ].filter((item) => item.show);
 
@@ -222,6 +238,22 @@ export function AppShell({
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Expiry Warning Banner for Restaurant Admin */}
+        {user.role === "ADMIN" && user.daysLeft <= EXPIRY_WARNING_DAYS && user.daysLeft >= 0 && (
+          <div className="bg-warning-soft border-b border-warning/35 px-4 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-warning">
+            <p className="font-medium tabular-nums">
+              {dict.billing.warningBanner}: {formatNumber(user.daysLeft, lang)}{" "}
+              {dict.billing.daysLeft}
+            </p>
+            <Link
+              href="/billing"
+              className="px-3 py-1 rounded-md bg-warning text-white text-xs font-semibold shrink-0"
+            >
+              {dict.nav.billing}
+            </Link>
           </div>
         )}
 

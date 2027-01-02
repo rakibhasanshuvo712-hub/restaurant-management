@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireApiAuth, writeAuditLog } from "@/lib/auth";
+import { hashPassword, requireApiAuth, writeAuditLog } from "@/lib/auth";
 import { userUpdateSchema } from "@/lib/validation";
 
 export async function PATCH(
@@ -28,6 +28,7 @@ export async function PATCH(
       id,
       restaurantId: auth.user.restaurantId,
       deletedAt: null,
+      role: { not: "SUPER_ADMIN" },
     },
   });
   if (!target) {
@@ -38,7 +39,7 @@ export async function PATCH(
     return Response.json({ error: "CANNOT_DELETE_SELF" }, { status: 400 });
   }
 
-  // Manager can NEVER modify Admin or another Manager
+  // Manager can NEVER modify Admin or another Manager, and cannot reset passwords
   if (auth.user.role === "MANAGER") {
     if (target.role !== "STAFF") {
       return Response.json({ error: "CANNOT_MODIFY_ADMIN" }, { status: 403 });
@@ -46,6 +47,14 @@ export async function PATCH(
     if (parsed.data.role && parsed.data.role !== "STAFF") {
       return Response.json({ error: "MANAGER_ONLY_STAFF" }, { status: 403 });
     }
+    if (parsed.data.resetPassword) {
+      return Response.json({ error: "FORBIDDEN" }, { status: 403 });
+    }
+  }
+
+  let newPasswordHash: string | undefined;
+  if (parsed.data.resetPassword) {
+    newPasswordHash = await hashPassword(parsed.data.resetPassword);
   }
 
   const nextBanned = parsed.data.isBanned;
@@ -56,6 +65,9 @@ export async function PATCH(
       ...(parsed.data.role !== undefined ? { role: parsed.data.role } : {}),
       ...(parsed.data.staffPosition !== undefined
         ? { staffPosition: parsed.data.staffPosition }
+        : {}),
+      ...(newPasswordHash
+        ? { passwordHash: newPasswordHash, mustChangePassword: true }
         : {}),
       ...(nextBanned !== undefined
         ? {
@@ -68,16 +80,18 @@ export async function PATCH(
       id: true,
       name: true,
       email: true,
+      mobile: true,
       role: true,
       staffPosition: true,
       isBanned: true,
       bannedAt: true,
+      mustChangePassword: true,
       createdAt: true,
     },
   });
 
-  // Immediately revoke sessions if banned
-  if (nextBanned === true) {
+  // Immediately revoke sessions if banned or password was reset
+  if (nextBanned === true || newPasswordHash) {
     await prisma.session.deleteMany({ where: { userId: target.id } });
   }
 
@@ -85,8 +99,9 @@ export async function PATCH(
     restaurantId: auth.user.restaurantId,
     actorId: auth.user.id,
     actorName: auth.user.name,
-    action:
-      nextBanned === true
+    action: newPasswordHash
+      ? "USER_PASSWORD_RESET"
+      : nextBanned === true
         ? "USER_BANNED"
         : nextBanned === false
           ? "USER_UNBANNED"
@@ -103,7 +118,6 @@ export async function DELETE(
   _req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
-  // Only ADMIN can delete users (soft-delete preserves history with their name)
   const auth = await requireApiAuth(["ADMIN"]);
   if (auth.error) return auth.error;
 
@@ -117,6 +131,7 @@ export async function DELETE(
       id,
       restaurantId: auth.user.restaurantId,
       deletedAt: null,
+      role: { not: "SUPER_ADMIN" },
     },
   });
   if (!target) {
@@ -142,7 +157,7 @@ export async function DELETE(
     action: "USER_DELETED",
     entityType: "USER",
     entityId: target.id,
-    details: { name: target.name, email: target.email, role: target.role },
+    details: { name: target.name, mobile: target.mobile, email: target.email, role: target.role },
   });
 
   return Response.json({ ok: true });

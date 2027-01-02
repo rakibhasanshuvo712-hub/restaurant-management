@@ -28,10 +28,14 @@
 - **Secrets:** `RESEND_API_KEY` stored only in `.env` (gitignored). `.env.example` holds empty placeholders only.
 
 ## Build Phases
-- [x] **Phase 1:** Project setup, Prisma PostgreSQL schema, seed script, login/logout/forgot/reset (Resend), 3 server-enforced roles (`ADMIN`, `MANAGER`, `STAFF`), `bn`/`en` toggle, day/night mode, Tables CRUD, Menu & Categories CRUD, Users management, Restaurant settings.
-- [ ] **Phase 2:** Orders flow (`new -> cooking -> ready -> served -> billed`), Kitchen Display Screen, Bill & Receipt print/PDF.
-- [ ] **Phase 3:** Expense & sales ledger, manual sales, daily/weekly/monthly profit + chart, role-specific dashboard.
-- [ ] **Phase 4:** Inventory, reports, due (baki) list, audit log page, backup/restore + CSV export, final polish.
+- [x] **Phase 1:** Project setup, Prisma PostgreSQL schema, seed script, login/logout/forgot/reset (Resend), 3 server-enforced roles, `bn`/`en` toggle, day/night mode, Tables CRUD, Menu & Categories CRUD, Users management, Restaurant settings.
+- [x] **Multi-Tenant, Super Admin & Subscriptions:** Added `SUPER_ADMIN`, `RestaurantRequest`, `Subscription`, `PaymentRequest`, mobile+password login, `/join`, `/billing` (manual bKash `01319-124986`), `/change-password`, `/super-admin`, Admin password reset, immediate lock/expiry/ban enforcement on every request. Migrated live to Supabase (`multi_tenant_super_admin_subscriptions`).
+- [x] **Profit & Loss Ledger (`/ledger`):** Manual daily expenses & sales, auto-sums, History & Log tab, CSV export, Admin-only dashboard graphs.
+- [ ] **Next:** Orders flow (`new -> cooking -> ready -> served -> billed`), Kitchen Display Screen, Bill & Receipt print/PDF, Inventory, Reports, Due list, Backup/Restore.
+
+## Verified QA Suite
+- All **8/8** multi-tenant / Super Admin / billing end-to-end checks passed against live Supabase PostgreSQL (`npm run lint`, `npx tsc --noEmit`, `npm run build` all 0 errors, 33 routes).
+- **Important:** Set `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, and `SUPER_ADMIN_NAME` in local `.env` and Vercel Environment Variables, then run `npx tsx prisma/seed.ts` once to create your real Super Admin account.
 
 ## Pending Setup / Known Items
 - **Supabase PostgreSQL project created & seeded:** `restaurant-management` (ref: `rczwwdfqxfaptnndrcmq`, region: `ap-southeast-1`, status: `ACTIVE_HEALTHY`).

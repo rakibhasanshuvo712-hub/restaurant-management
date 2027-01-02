@@ -2,8 +2,9 @@ import crypto from "crypto";
 import { cache } from "react";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import type { Prisma, Role } from "@prisma/client";
+import type { Prisma, Role, SubscriptionPlan } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { computeDaysLeft, isSubscriptionExpired } from "@/lib/plans";
 
 export const SESSION_COOKIE_NAME = "rosona_session";
 export const LANG_COOKIE_NAME = "rosona_lang";
@@ -35,15 +36,26 @@ export function isDatabaseConfigured(): boolean {
 export type SessionUser = {
   id: string;
   restaurantId: string;
+  isSuperAdmin: boolean;
   name: string;
-  email: string;
+  email: string | null;
+  mobile: string | null;
   role: Role;
   staffPosition: "WAITER" | "CASHIER" | "KITCHEN" | null;
+  mustChangePassword: boolean;
   language: "bn" | "en";
   theme: "light" | "dark";
   restaurantNameBn: string;
   restaurantNameEn: string;
   currencySymbol: string;
+  restaurantPlan: SubscriptionPlan;
+  monthlyPrice: number;
+  restaurantLocked: boolean;
+  restaurantLockedReason: string | null;
+  restaurantBanned: boolean;
+  subscriptionExpired: boolean;
+  subscriptionEndsAt: string | null;
+  daysLeft: number;
 };
 
 export async function createSession(userId: string): Promise<{ token: string; expiresAt: Date }> {
@@ -94,6 +106,7 @@ export async function destroyCurrentSession(): Promise<void> {
 }
 
 // Deduplicated per request via React cache() so layout.tsx + page.tsx share 1 DB query.
+// Also enforces banned, locked, and expired subscription checks on every single request.
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!isDatabaseConfigured()) return null;
 
@@ -112,6 +125,12 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
                 nameBn: true,
                 nameEn: true,
                 currencySymbol: true,
+                plan: true,
+                monthlyPrice: true,
+                status: true,
+                isLocked: true,
+                lockedReason: true,
+                subscriptionEndsAt: true,
               },
             },
           },
@@ -131,18 +150,39 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
       return null;
     }
 
+    const isSuperAdmin = user.role === "SUPER_ADMIN";
+    const rest = user.restaurant;
+
+    if (!isSuperAdmin && !rest) {
+      return null;
+    }
+
+    const expired = isSuperAdmin ? false : isSubscriptionExpired(rest?.subscriptionEndsAt);
+    const daysLeft = isSuperAdmin ? 999 : computeDaysLeft(rest?.subscriptionEndsAt);
+
     return {
       id: user.id,
-      restaurantId: user.restaurantId,
+      restaurantId: user.restaurantId ?? "",
+      isSuperAdmin,
       name: user.name,
       email: user.email,
+      mobile: user.mobile,
       role: user.role,
       staffPosition: user.staffPosition,
+      mustChangePassword: user.mustChangePassword,
       language: user.language,
       theme: user.theme,
-      restaurantNameBn: user.restaurant.nameBn,
-      restaurantNameEn: user.restaurant.nameEn,
-      currencySymbol: user.restaurant.currencySymbol,
+      restaurantNameBn: rest?.nameBn ?? "রসনা ভোজ প্ল্যাটফর্ম",
+      restaurantNameEn: rest?.nameEn ?? "Rosona Bhoj Platform",
+      currencySymbol: rest?.currencySymbol ?? "৳",
+      restaurantPlan: rest?.plan ?? "PRO",
+      monthlyPrice: rest ? Number(rest.monthlyPrice) : 0,
+      restaurantLocked: isSuperAdmin ? false : Boolean(rest?.isLocked || rest?.status === "LOCKED"),
+      restaurantLockedReason: rest?.lockedReason ?? null,
+      restaurantBanned: isSuperAdmin ? false : rest?.status === "BANNED",
+      subscriptionExpired: expired,
+      subscriptionEndsAt: rest?.subscriptionEndsAt ? rest.subscriptionEndsAt.toISOString() : null,
+      daysLeft,
     };
   } catch {
     return null;
@@ -150,7 +190,8 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
 });
 
 export async function requireApiAuth(
-  allowedRoles?: Role[]
+  allowedRoles?: Role[],
+  options?: { allowBlockedRestaurant?: boolean; allowMustChangePassword?: boolean }
 ): Promise<{ user: SessionUser; error?: never } | { user?: never; error: Response }> {
   if (!isDatabaseConfigured()) {
     return {
@@ -171,11 +212,35 @@ export async function requireApiAuth(
     };
   }
 
+  if (!options?.allowMustChangePassword && user.mustChangePassword) {
+    return {
+      error: Response.json({ error: "PASSWORD_CHANGE_REQUIRED" }, { status: 403 }),
+    };
+  }
+
+  if (!user.isSuperAdmin && !options?.allowBlockedRestaurant) {
+    if (user.restaurantBanned) {
+      return {
+        error: Response.json({ error: "RESTAURANT_BANNED" }, { status: 403 }),
+      };
+    }
+    if (user.restaurantLocked) {
+      return {
+        error: Response.json({ error: "RESTAURANT_LOCKED" }, { status: 423 }),
+      };
+    }
+    if (user.subscriptionExpired) {
+      return {
+        error: Response.json({ error: "SUBSCRIPTION_EXPIRED" }, { status: 402 }),
+      };
+    }
+  }
+
   return { user };
 }
 
 export async function writeAuditLog(params: {
-  restaurantId: string;
+  restaurantId: string | null;
   actorId: string | null;
   actorName: string;
   action: string;

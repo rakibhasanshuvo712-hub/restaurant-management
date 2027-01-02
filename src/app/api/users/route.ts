@@ -11,15 +11,18 @@ export async function GET() {
     where: {
       restaurantId: auth.user.restaurantId,
       deletedAt: null,
+      role: { not: "SUPER_ADMIN" },
     },
     select: {
       id: true,
       name: true,
       email: true,
+      mobile: true,
       role: true,
       staffPosition: true,
       isBanned: true,
       bannedAt: true,
+      mustChangePassword: true,
       createdAt: true,
     },
     orderBy: [{ role: "asc" }, { createdAt: "desc" }],
@@ -49,11 +52,22 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: "MANAGER_ONLY_STAFF" }, { status: 403 });
   }
 
-  const existing = await prisma.user.findUnique({
-    where: { email: parsed.data.email },
-  });
-  if (existing) {
-    return Response.json({ error: "EMAIL_EXISTS" }, { status: 409 });
+  if (parsed.data.email) {
+    const existingEmail = await prisma.user.findUnique({
+      where: { email: parsed.data.email },
+    });
+    if (existingEmail) {
+      return Response.json({ error: "EMAIL_EXISTS" }, { status: 409 });
+    }
+  }
+
+  if (parsed.data.mobile) {
+    const existingMobile = await prisma.user.findUnique({
+      where: { mobile: parsed.data.mobile },
+    });
+    if (existingMobile) {
+      return Response.json({ error: "MOBILE_EXISTS" }, { status: 409 });
+    }
   }
 
   const passwordHash = await hashPassword(parsed.data.password);
@@ -63,10 +77,12 @@ export async function POST(req: NextRequest) {
       restaurantId: auth.user.restaurantId,
       name: parsed.data.name,
       email: parsed.data.email,
+      mobile: parsed.data.mobile,
       passwordHash,
       role: parsed.data.role,
       staffPosition:
         parsed.data.role === "STAFF" ? parsed.data.staffPosition ?? "WAITER" : null,
+      mustChangePassword: false,
       language: auth.user.language,
       theme: auth.user.theme,
     },
@@ -74,10 +90,12 @@ export async function POST(req: NextRequest) {
       id: true,
       name: true,
       email: true,
+      mobile: true,
       role: true,
       staffPosition: true,
       isBanned: true,
       bannedAt: true,
+      mustChangePassword: true,
       createdAt: true,
     },
   });
@@ -89,7 +107,7 @@ export async function POST(req: NextRequest) {
     action: "USER_CREATED",
     entityType: "USER",
     entityId: user.id,
-    details: { name: user.name, email: user.email, role: user.role },
+    details: { name: user.name, mobile: user.mobile, email: user.email, role: user.role },
   });
 
   return Response.json({ user }, { status: 201 });

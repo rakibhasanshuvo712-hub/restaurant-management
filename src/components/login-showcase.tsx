@@ -215,7 +215,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ identifier: email, password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -226,7 +226,7 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
         else setError(dict.common.unexpectedError);
         return;
       }
-      router.push("/dashboard");
+      router.push(data.redirectTo || "/dashboard");
       router.refresh();
     } catch {
       setError(dict.common.networkError);
@@ -411,8 +411,8 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
                 </label>
                 <input
                   id="login-email"
-                  type="email"
-                  autoComplete="email"
+                  type="text"
+                  autoComplete="username"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -456,6 +456,15 @@ export function LoginShowcase({ dbConfigured }: { dbConfigured: boolean }) {
                 {loading && <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.75} />}
                 <span>{loading ? dict.auth.loggingIn : dict.auth.loginButton}</span>
               </button>
+
+              <div className="pt-4 mt-2 border-t border-border text-center">
+                <Link
+                  href="/join"
+                  className="inline-flex items-center justify-center w-full h-11 rounded-lg border border-accent/40 text-accent text-sm font-semibold hover:bg-accent-soft transition"
+                >
+                  {dict.join.cta}
+                </Link>
+              </div>
             </form>
           </div>
         </div>
